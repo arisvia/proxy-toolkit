@@ -4,12 +4,12 @@
 
 # Quantumult X & Loon & Sing-box & mihomo
 
-[![Workflow](https://img.shields.io/github/actions/workflow/status/arisvia/script/build.yml?logo=go&logoColor=red)](https://github.com/arisvia/script/actions/workflows/build.yml)
-[![LastCommit](https://img.shields.io/github/last-commit/arisvia/script?logo=github "LastCommit")](https://github.com/arisvia/script/commits)
-[![Issues](https://img.shields.io/github/issues/arisvia/script?logo=github&color=0088ff "Issues")](https://github.com/arisvia/script/issues)
-[![PullRequests](https://img.shields.io/github/issues-pr/arisvia/script?logo=github&color=0088ff "PullRequests")](https://github.com/arisvia/script/pulls)
+[![Workflow](https://img.shields.io/github/actions/workflow/status/arisvia/proxy-toolkit/build.yml?logo=go&logoColor=red)](https://github.com/arisvia/proxy-toolkit/actions/workflows/build.yml)
+[![LastCommit](https://img.shields.io/github/last-commit/arisvia/proxy-toolkit?logo=github "LastCommit")](https://github.com/arisvia/proxy-toolkit/commits)
+[![Issues](https://img.shields.io/github/issues/arisvia/proxy-toolkit?logo=github&color=0088ff "Issues")](https://github.com/arisvia/proxy-toolkit/issues)
+[![PullRequests](https://img.shields.io/github/issues-pr/arisvia/proxy-toolkit?logo=github&color=0088ff "PullRequests")](https://github.com/arisvia/proxy-toolkit/pulls)
 
-[![Codecov](https://codecov.io/gh/arisvia/script/branch/main/graph/badge.svg "Codecov")](https://codecov.io/gh/arisvia/script)
+[![Codecov](https://codecov.io/gh/arisvia/proxy-toolkit/branch/main/graph/badge.svg "Codecov")](https://codecov.io/gh/arisvia/proxy-toolkit)
 
 <div style="text-align: left">
 
