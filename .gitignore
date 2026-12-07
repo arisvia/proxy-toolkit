@@ -19,3 +19,6 @@ local.properties
 # 系统
 .DS_Store
 Thumbs.db
+
+# 本地缓存与自检脚本（不随仓库分发）
+.cache/
