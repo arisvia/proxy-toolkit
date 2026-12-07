@@ -1,9 +1,0 @@
-{
-  "name": "Collection",
-  "description": "💡 Collection Plugin",
-  "task": [
-    "0 9 * * * https://raw.githubusercontent.com/Peng-YM/QuanX/master/Tasks/exchange.js, tag=Exchange, img-url=https://raw.githubusercontent.com/Orz-3/mini/master/Color/exchangerate.png",
-    "0 9 * * * https://raw.githubusercontent.com/Peng-YM/QuanX/master/Tasks/psn.js, tag=PSN, img-url=https://raw.githubusercontent.com/Orz-3/mini/master/Color/PSN.png",
-    "0 9 */7 * * https://raw.githubusercontent.com/Peng-YM/QuanX/master/Tasks/epic.js, tag=Epic, img-url=https://raw.githubusercontent.com/Orz-3/mini/master/Color/epic.png"
-  ]
-}
