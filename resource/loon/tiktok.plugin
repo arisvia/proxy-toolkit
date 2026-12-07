@@ -4,8 +4,11 @@
 
 [URL Rewrite]
 (?<=_region=)CN(?=&) KR 307
-(?<=&mcc_mnc=)460 450 307
+(?<=&mcc_mnc=)460[0-1][0-9](?=&) 45005 307
 ^(https?:\/\/(tnc|dm)[\w-]+\.\w+\.com\/.+?)\?.+ $1 302
+(?<=&carrier=)[%A-Z0-9]+(?=&) SKT 307
+(?<=tz_name=)Asia/Shanghai(?=&) Asia/Seoul 307
+(?<=timezone=)8(?=&) 9 307
 (?<=\d\/\?\w{7}_\w{4}=)1[6-9]..(?=.?.?&) 18.4 307
 
 [Mitm]

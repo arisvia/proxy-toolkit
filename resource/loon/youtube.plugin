@@ -30,4 +30,4 @@ http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=Tra
 http-response ^https?:\/\/(music\.youtube\.com|youtubei\.googleapis\.com)\/youtubei\/v1\/browse\?(.*)subtype=Translate requires-body=1, binary-body-mode=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js
 
 [Mitm]
-hostname = *.youtube.com, youtubei.googleapis.com, *.googlevideo.com
+hostname = *.youtube.com, youtubei.googleapis.com, *.googlevideo.com, -redirector*.googlevideo.com
