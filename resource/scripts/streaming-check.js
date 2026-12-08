@@ -23,7 +23,10 @@ const UA = "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 (
 const TIMEOUT = 6000;
 
 const NODE = (() => {
-  const p = (typeof $environment !== "undefined" && $environment.params) || {};
+  const p = (typeof $environment !== "undefined" && $environment.params) || "";
+  // QX 的 event-interaction 把入口直接作为字符串塞进 $environment.params（KOP 的写法是 policy: $environment.params），
+  // Loon 的 generic 才是对象（params.node / nodeInfo / policyGroup）。两种都要接住，否则面板标题丢掉节点名。
+  if (typeof p === "string") return p;
   return p.node || (p.nodeInfo && p.nodeInfo.name) || p.policyGroup || p.policyName || p.nodeName || "";
 })();
 
