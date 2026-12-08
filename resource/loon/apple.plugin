@@ -14,10 +14,6 @@ DOMAIN, dispatcher.is.autonavi.com, DIRECT
 DOMAIN, direction2.is.autonavi.com, DIRECT
 DOMAIN, known-issues.apple.com, REJECT-DROP
 DOMAIN, gateway.icloud.com, PROXY
-DOMAIN, news-edge.apple.com, PROXY
-DOMAIN, news-events.apple.com, PROXY
-DOMAIN, apple.comscoreresearch.com, PROXY
-URL-REGEX, ^https?:\/\/news-assets\.apple\.com\/(audio-narrative|podcast\/audio)\/.*, PROXY
 
 [Rewrite]
 ^https?:\/\/play-cdn\.itunes\.apple\.com header https://play.itunes.apple.com
