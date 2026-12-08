@@ -1,0 +1,16 @@
+# 行尾统一 LF：仓库同时被 Windows 编辑、被 Linux/OpenWrt 与 iOS 客户端消费，
+# 不钉死的话 .sh 被 autocrlf 转成 CRLF 会导致 OpenWrt 启动脚本无法执行。
+* text=auto eol=lf
+*.conf    text eol=lf
+*.plugin  text eol=lf
+*.snippet text eol=lf
+*.js      text eol=lf
+*.json    text eol=lf
+*.yaml    text eol=lf
+*.yml     text eol=lf
+*.md      text eol=lf
+*.sh      text eol=lf
+*.keystore binary
+*.mmdb    binary
+*.png     binary
+*.p12     binary
