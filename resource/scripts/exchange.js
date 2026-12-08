@@ -2,9 +2,16 @@
  * 汇率日报：CNY → USD / HKD / JPY / EUR / GBP
  *
  * 取代 Peng-YM/QuanX Tasks/exchange.js：该仓库最后提交 2022-06-22，且取数依赖
- * api.exchangerate-api.com/v4 的免 key 端点（响应里已带 WARNING_UPGRADE_TO_V6）。
+ * api.exchangerate-api.com/v4 免 key 端点（响应已带 WARNING_UPGRADE_TO_V6）。
  * 这里换成 frankfurter（ECB 参考汇率，免 key、无配额），失败再退 open.er-api.com/v6。
- * 运行端：Quantumult X 用 $task.fetch，Loon 用 $httpClient.get，同一份脚本两端通用。
+ *
+ * 跨运行时契约（按官方样例核对，不靠猜）：
+ *   Quantumult X：$task.fetch(...) → {statusCode, headers, body}（crossutility sample-task.js:52）
+ *                 存储 $prefs.valueForKey / setValueForKey，通知 $notify(title, subtitle, message)（sample.conf:322-326）
+ *   Loon        ：$httpClient.get(options, cb(err, res, data)) → res.status（nsloon.app Script API §7）
+ *                 存储 $persistentStore.read/write，通知 $notification.post(title, subtitle, message)（§5/§6）
+ * 两端同名 API 只有 $done()，其余全部按平台分支。
+ *
  * 通知策略：与上次快照逐项比对，只有变动才推送（ECB 周末不更新，避免重复打扰）。
  */
 const BASE = "CNY";
@@ -21,16 +28,21 @@ const DIGITS = 4;
 const IS_QX = typeof $task !== "undefined";
 
 function httpGet(url) {
-  const options = { url: url, headers: { "User-Agent": "Mozilla/5.0" } };
+  const headers = { "User-Agent": "Mozilla/5.0" };
   if (IS_QX) {
-    return $task.fetch(options).then(r => ({ status: r.responseCode, body: r.body }));
+    return $task.fetch({ url: url, headers: headers })
+      .then(r => ({ status: r.statusCode, body: r.body || "" }));
   }
   return new Promise(resolve => {
-    $httpClient.get(options, (error, response, body) => {
-      resolve(error ? { status: 0, body: "" } : { status: response.statusCode, body: body });
+    $httpClient.get({ url: url, headers: headers }, (error, response, data) => {
+      resolve(error ? { status: 0, body: "" } : { status: response.status, body: String(data || "") });
     });
   });
 }
+
+const readStore = () => (IS_QX ? $prefs.valueForKey(STORE_KEY) : $persistentStore.read(STORE_KEY));
+const writeStore = value => (IS_QX ? $prefs.setValueForKey(value, STORE_KEY) : $persistentStore.write(value, STORE_KEY));
+const push = (title, subtitle, body) => (IS_QX ? $notify(title, subtitle, body) : $notification.post(title, subtitle, body));
 
 const SOURCES = [
   "https://api.frankfurter.dev/v1/latest?base=" + BASE + "&symbols=" + SYMBOLS.join(","),
@@ -49,14 +61,14 @@ function fetchRates(i) {
 }
 
 function readSnapshot() {
-  try { return JSON.parse($persistentStore.read(STORE_KEY) || "{}"); } catch (e) { return {}; }
+  try { return JSON.parse(readStore() || "{}"); } catch (e) { return {}; }
 }
 
 const prev = readSnapshot();
 
 fetchRates(0).then(rates => {
   if (!rates) {
-    $notification.post("汇率日报", "取数失败", "frankfurter 与 open.er-api 均未返回可用汇率");
+    push("汇率日报", "取数失败", "frankfurter 与 open.er-api 均未返回可用汇率");
     return;
   }
   const changed = [];
@@ -72,8 +84,8 @@ fetchRates(0).then(rates => {
     console.log("汇率与上次一致，跳过通知");
     return;
   }
-  $persistentStore.write(JSON.stringify(rates), STORE_KEY);
-  $notification.post("汇率日报 1 " + BASE, changed.length + " 个币种变动", lines.join("\n"));
+  writeStore(JSON.stringify(rates));
+  push("汇率日报 · 1 " + BASE, changed.length + " 个币种变动", lines.join("\n"));
 }).catch(e => {
-  $notification.post("汇率日报", "脚本异常", String(e));
+  push("汇率日报", "脚本异常", String(e));
 }).then(() => $done());

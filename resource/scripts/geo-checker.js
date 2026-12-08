@@ -35,8 +35,9 @@ if (!obj || obj.status === "fail") {
       "国家: " + join(fl, obj.country || "未知"),
       "地区: " + (obj.regionName || "-"),
       "时区: " + (obj.timezone || "-"),
+      "IP: " + (obj.query || "-"),
       "运营商: " + (obj.isp || "-"),
-      "网络: " + (obj.org || "-"),
+      "数据中心: " + (obj.org || "-"),
     ].join("\n"),
   });
 }
