@@ -114,10 +114,8 @@ const CHECKS = [trace, chatgpt, netflix, youtube, disney, max];
 
 Promise.all(CHECKS.map(f => f().catch(() => ({ name: f.name, mark: "异常 ❗️", ok: false })))).then(rows => {
   const head = NODE ? "节点: " + NODE : "节点: 当前路由";
-  if (IS_QX) {
-    const html = rows.map(r => "<b>" + r.name + ":</b> " + r.mark).join("<br><br>");
-    $done({ title: "解锁检测 · " + head, htmlMessage: "<p style=\"text-align: center; font-family: -apple-system; font-size: large; font-weight: thin\">----------------------<br><br>" + html + "<br><br>----------------------<br>" + head + "</p>" });
-  } else {
-    $done({ title: "解锁检测", content: head + "\n\n" + rows.map(r => r.name + ": " + r.mark).join("\n") });
-  }
+  // 两端都用 htmlMessage：Loon 官方 generic_example.js 即 $done({title, htmlMessage})，
+  // 之前这里给 Loon 用了 content，Loon 侧面板不认，已改正。
+  const html = rows.map(r => "<b>" + r.name + ":</b> " + r.mark).join("<br><br>");
+  $done({ title: "解锁检测 · " + head, htmlMessage: "<p style=\"text-align: center; font-family: -apple-system; font-size: large; font-weight: thin\">----------------------<br><br>" + html + "<br><br>----------------------<br>" + head + "</p>" });
 });
