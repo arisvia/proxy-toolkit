@@ -1,0 +1,44 @@
+#!name = Fix
+#!desc = 复现 QX 的 HOST(精确) > HOST-SUFFIX/KEYWORD 类型优先级
+#!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/Tool.png
+#!homepage = https://github.com/arisvia/proxy-toolkit
+#!openUrl = http://boxjs.com
+
+# 为什么只有 Loon 需要：QX 默认开启「分流匹配优化」，类型优先级 HOST > HOST-SUFFIX > HOST-WILDCARD >
+# HOST-KEYWORD 压过书写顺序；Loon 域名类纯按顺序，没有类型优先级，于是宽后缀/关键词会吃掉精确条目。
+# 下面 25 条就是把 QX 已经判对、Loon 判错的两类域名钉死：12 条该直连的被广告表误拦，13 条该拦的被
+# Direct 宽后缀放过。QX 侧同名规则不写——它的类型优先级已经天然满足，重复写只会增加维护面。
+# 优先级：Loon 本地 > 插件 > 订阅，插件规则先于所有远程规则集生效。
+
+[Rule]
+# 该直连却被 Advertising_Domain 误拦（两侧 Direct 表都显式列了精确条目，上游刻意放行）
+DOMAIN, ad.12306.cn, DIRECT
+DOMAIN, bdtj.tagtic.cn, DIRECT
+DOMAIN, eco-push-api-client.meiqia.com, DIRECT
+DOMAIN, fairplay.l.qq.com, DIRECT
+DOMAIN, livew.l.qq.com, DIRECT
+DOMAIN, log.mmstat.com, DIRECT
+DOMAIN, mtalk.google.com, DIRECT
+DOMAIN, new-api.meiqia.com, DIRECT
+DOMAIN, sycm.mmstat.com, DIRECT
+DOMAIN, tracking.miui.com, DIRECT
+DOMAIN, vd.l.qq.com, DIRECT
+DOMAIN, vi.l.qq.com, DIRECT
+
+# 该拦却被 Direct 的宽后缀/关键词放过（xunlei.com、upaiyun.com、oup.com、elsevier、icloud.com）
+DOMAIN, cookie.oup.com, REJECT
+DOMAIN, union3010.b0.upaiyun.com, REJECT
+DOMAIN, analytics-union.xunlei.com, REJECT
+DOMAIN, api-u-ssl.xunlei.com, REJECT
+DOMAIN, kkpgv2.xunlei.com, REJECT
+DOMAIN, live.xunlei.com, REJECT
+DOMAIN, record.kuai.xunlei.com, REJECT
+DOMAIN, soa-vip-ssl.xunlei.com, REJECT
+DOMAIN, soagw.pw.xunlei.com, REJECT
+DOMAIN, httpdns.huaweicloud.com, REJECT
+DOMAIN, ads-elsevier.net, REJECT
+DOMAIN, facebookadvertisingsecrets.com, REJECT
+
+# 删 Copilot 表后 QX 由 Proxy 的精确条目判 Available，Loon 落 Microsoft 后缀。
+# 插件规则只能 DIRECT / REJECT 类 / PROXY，策略组要用 PROXY + 主配置 policy=Available 映射。
+DOMAIN, copilot.microsoft.com, PROXY
