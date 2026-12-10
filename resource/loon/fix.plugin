@@ -4,11 +4,9 @@
 #!homepage = https://github.com/arisvia/proxy-toolkit
 #!openUrl = http://boxjs.com
 
-# 为什么只有 Loon 需要：QX 默认开启「分流匹配优化」，类型优先级 HOST > HOST-SUFFIX > HOST-WILDCARD >
-# HOST-KEYWORD 压过书写顺序；Loon 域名类纯按顺序，没有类型优先级，于是宽后缀/关键词会吃掉精确条目。
-# 下面 25 条就是把 QX 已经判对、Loon 判错的两类域名钉死：12 条该直连的被广告表误拦，13 条该拦的被
-# Direct 宽后缀放过。QX 侧同名规则不写——它的类型优先级已经天然满足，重复写只会增加维护面。
-# 优先级：Loon 本地 > 插件 > 订阅，插件规则先于所有远程规则集生效。
+# 为什么只有 Loon 需要：QX 的类型优先级 HOST > HOST-SUFFIX > HOST-WILDCARD > HOST-KEYWORD 压过书写顺序，Loon 域名类纯按顺序
+# 下面 25 条把 QX 已判对、Loon 判错的域名钉死：12 条该直连被广告表误拦、12 条该拦被 Direct 宽后缀放过、1 条改走 Available
+# 优先级：Loon 本地 > 插件 > 订阅，插件规则先于所有远程规则集生效
 
 [Rule]
 # 该直连却被 Advertising_Domain 误拦（两侧 Direct 表都显式列了精确条目，上游刻意放行）

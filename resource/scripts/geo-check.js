@@ -28,7 +28,7 @@
  * 数据源（2026-12 实测）：
  *   https://ip-api.com/json/?lang=zh-CN  免费档只有 HTTP、45 次/分钟，失败返回 {"status":"fail"}；
  *   https://ipwho.is/                    HTTPS 免 key，失败返回 {"success":false}。
- * 先试 HTTPS 的 ipwho.is，失败再退 ip-api，两者都失败则 $done(null) 且不再继续解析。
+ * 先试 HTTPS 的 ipwho.is，失败再退 ip-api，两者都失败则在面板显示「查询失败」。
  */
 
 const IS_QX = typeof $task !== "undefined";
@@ -68,7 +68,9 @@ function request(url) {
 // 两个源归一成同一结构
 function normalize(src, o) {
   if (src === "ipwho") {
-    if (o.success === false) return null;
+    // 必须同时有 success:true 和 ip：只判 success===false 的话，响应体形状变了（没有 success 字段）
+    // 会被当成成功、字段全空，后备的 ip-api 永远不触发。
+    if (o.success !== true || !o.ip) return null;
     return {
       cc: o.country_code || "",
       country: o.country || "",
@@ -81,7 +83,7 @@ function normalize(src, o) {
       ip: o.ip || "",
     };
   }
-  if (o.status === "fail") return null;
+  if (o.status !== "success" || !o.query) return null;
   return {
     cc: o.countryCode || "",
     country: o.country || "",
