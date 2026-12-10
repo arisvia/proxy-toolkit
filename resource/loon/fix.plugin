@@ -5,25 +5,11 @@
 #!openUrl = http://boxjs.com
 
 # 为什么只有 Loon 需要：QX 的类型优先级 HOST > HOST-SUFFIX > HOST-WILDCARD > HOST-KEYWORD 压过书写顺序，Loon 域名类纯按顺序
-# 下面 25 条把 QX 已判对、Loon 判错的域名钉死：12 条该直连被广告表误拦、12 条该拦被 Direct 宽后缀放过、1 条改走 Available
+# 下面 101 条把 QX 已判对、Loon 判错的域名钉死：100 条该拦被宽后缀/关键词放过、1 条改走 Available
 # 优先级：Loon 本地 > 插件 > 订阅，插件规则先于所有远程规则集生效
 
 [Rule]
-# 该直连却被 Advertising_Domain 误拦（两侧 Direct 表都显式列了精确条目，上游刻意放行）
-DOMAIN, ad.12306.cn, DIRECT
-DOMAIN, bdtj.tagtic.cn, DIRECT
-DOMAIN, eco-push-api-client.meiqia.com, DIRECT
-DOMAIN, fairplay.l.qq.com, DIRECT
-DOMAIN, livew.l.qq.com, DIRECT
-DOMAIN, log.mmstat.com, DIRECT
-DOMAIN, mtalk.google.com, DIRECT
-DOMAIN, new-api.meiqia.com, DIRECT
-DOMAIN, sycm.mmstat.com, DIRECT
-DOMAIN, tracking.miui.com, DIRECT
-DOMAIN, vd.l.qq.com, DIRECT
-DOMAIN, vi.l.qq.com, DIRECT
-
-# 该拦却被 Direct 的宽后缀/关键词放过（xunlei.com、upaiyun.com、oup.com、elsevier、icloud.com）
+# 该拦却被宽后缀/关键词放过（xunlei.com、upaiyun.com、oup.com、elsevier、icloud.com 来自 Direct；facebook 来自 Proxy）
 DOMAIN, cookie.oup.com, REJECT
 DOMAIN, union3010.b0.upaiyun.com, REJECT
 DOMAIN, analytics-union.xunlei.com, REJECT
@@ -37,6 +23,104 @@ DOMAIN, httpdns.huaweicloud.com, REJECT
 DOMAIN, ads-elsevier.net, REJECT
 DOMAIN, facebookadvertisingsecrets.com, REJECT
 
-# 删 Copilot 表后 QX 由 Proxy 的精确条目判 Available，Loon 落 Microsoft 后缀。
-# 插件规则只能 DIRECT / REJECT 类 / PROXY，策略组要用 PROXY + 主配置 policy=Available 映射。
+# 广告漏放：Direct 的宽后缀/关键词遮蔽了 Advertising 的精确后缀，QX 靠类型优先级天然判对，Loon 纯按顺序会漏
+# 旅游/出行（携程系、MakeMyTrip 等）
+DOMAIN, admatcher.videostrip.com, REJECT
+DOMAIN, applinks.makemytrip.com, REJECT
+DOMAIN, bhs.djedimindtrip.com, REJECT
+DOMAIN, bhs.ridethemagictrip.com, REJECT
+DOMAIN, bizlog-gateway.myrealtrip.com, REJECT
+DOMAIN, breakabletrip.com, REJECT
+DOMAIN, chloro.trip.com, REJECT
+DOMAIN, dependenttrip.com, REJECT
+DOMAIN, eventtracker.videostrip.com, REJECT
+DOMAIN, gtm.bookadesertsafaritrip.com, REJECT
+DOMAIN, gtm.intotrip.com.br, REJECT
+DOMAIN, gtm.souldetrip.com.br, REJECT
+DOMAIN, links.drinkdaytrip.com, REJECT
+DOMAIN, lnk.culturetrip.com, REJECT
+DOMAIN, load.dwga.drinkcantrip.com, REJECT
+DOMAIN, load.sst.divasontrip.com.br, REJECT
+DOMAIN, ma-adx.ctrip.com, REJECT
+DOMAIN, media2021.videostrip.com, REJECT
+DOMAIN, media4021.videostrip.com, REJECT
+DOMAIN, media5021.videostrip.com, REJECT
+DOMAIN, media6021.videostrip.com, REJECT
+DOMAIN, metric.makemytrip.com, REJECT
+DOMAIN, metrics.makemytrip.com, REJECT
+DOMAIN, mini.videostrip.com, REJECT
+DOMAIN, mywondertrip.com, REJECT
+DOMAIN, oulvtrip.com, REJECT
+DOMAIN, pingshetrip.com, REJECT
+DOMAIN, riskpoc.trip.com, REJECT
+DOMAIN, s.c-ctrip.com, REJECT
+DOMAIN, souptrip.com, REJECT
+DOMAIN, sst.namastrip.com, REJECT
+DOMAIN, tenantrip.com, REJECT
+DOMAIN, u.ctrip.com, REJECT
+DOMAIN, ubt-sgp.trip.com, REJECT
+DOMAIN, video.c-ctrip.com, REJECT
+DOMAIN, wirytrip.com, REJECT
+
+# iCloud 仿冒域名 + 华为云日志
+DOMAIN, adx-dre.op.hicloud.com, REJECT
+DOMAIN, data.hicloud.com, REJECT
+DOMAIN, datacollector-dra.dt.hicloud.com, REJECT
+DOMAIN, grs.hicloud.com, REJECT
+DOMAIN, http-icloud.com, REJECT
+DOMAIN, https-icloud.com, REJECT
+DOMAIN, id-icloud.com, REJECT
+DOMAIN, libfre.obs.cn-east-3.myhuaweicloud.com, REJECT
+DOMAIN, live-icloud.com, REJECT
+DOMAIN, logbak.hicloud.com, REJECT
+DOMAIN, login-icloud.com, REJECT
+DOMAIN, logservice.hicloud.com, REJECT
+DOMAIN, logservice1.hicloud.com, REJECT
+DOMAIN, metrics-config.icloud.com, REJECT
+DOMAIN, metrics-dra.dt.hicloud.com, REJECT
+DOMAIN, sos-icloud.com, REJECT
+DOMAIN, teslaamg.obs.cn-east-3.myhuaweicloud.com, REJECT
+DOMAIN, vitri-icloud.com, REJECT
+DOMAIN, vn-icloud.com, REJECT
+DOMAIN, vvvvw-icloud.com, REJECT
+DOMAIN, vvww-icloud.com, REJECT
+DOMAIN, www-icloud.com, REJECT
+
+# 迅雷广告/统计
+DOMAIN, adsp.xunlei.com, REJECT
+DOMAIN, api-shoulei-ssl.xunlei.com, REJECT
+DOMAIN, biz.live.xunlei.com, REJECT
+DOMAIN, ct.niu.xunlei.com, REJECT
+DOMAIN, mou.niu.xunlei.com, REJECT
+DOMAIN, scene.vip.xunlei.com, REJECT
+DOMAIN, stat.download.xunlei.com, REJECT
+DOMAIN, static-xl9-ssl.xunlei.com, REJECT
+DOMAIN, upgrade.xl9.xunlei.com, REJECT
+
+# 学术出版商追踪（Elsevier / Wiley / IEEE / Springer / Nature 等）
+DOMAIN, adp.cnki.net, REJECT
+DOMAIN, collect.nature.com, REJECT
+DOMAIN, data.email1.wiley.com, REJECT
+DOMAIN, glassmoni.researchgate.net, REJECT
+DOMAIN, images.news.wiley.com, REJECT
+DOMAIN, images.publishing.wiley.com, REJECT
+DOMAIN, measure.jstor.org, REJECT
+DOMAIN, metric.sciencemag.org, REJECT
+DOMAIN, metrics-ieeexplore.ieee.org, REJECT
+DOMAIN, metrics.elsevier.com, REJECT
+DOMAIN, metrics.sciencemag.org, REJECT
+DOMAIN, metrics.scopus.com, REJECT
+DOMAIN, nsmeasure.jstor.org, REJECT
+DOMAIN, oas.sciencemag.org, REJECT
+DOMAIN, sdata.wiley.com, REJECT
+DOMAIN, smetrics-ieeexplore.ieee.org, REJECT
+DOMAIN, statistics.elsevier.nl, REJECT
+DOMAIN, wklwyt.springer.com, REJECT
+DOMAIN, www7.springer.com, REJECT
+
+# 又拍云 CDN 统计
+DOMAIN, cocoawu.b0.upaiyun.com, REJECT
+DOMAIN, iosipa.b0.upaiyun.com, REJECT
+
+# 删 Copilot 表后 QX 由 Proxy 的精确条目判 Available，Loon 落 Microsoft 后缀；插件策略组要用 PROXY + 主配置 policy=Available 映射
 DOMAIN, copilot.microsoft.com, PROXY

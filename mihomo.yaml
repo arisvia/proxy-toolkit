@@ -249,6 +249,24 @@ proxy-groups:
     proxies: [ DIRECT, Available, HK, TW, JP, KR, US, SG, EU ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png'
 
+  # sing-box: selector PayPal [Available, US, SG, JP, HK, TW, KR, EU, Direct]
+  - name: PayPal
+    type: select
+    proxies: [ Available, US, SG, JP, HK, TW, KR, EU, DIRECT ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png'
+
+  # sing-box: selector Bahamut [TW, HK, Bypass]，默认 TW
+  - name: Bahamut
+    type: select
+    proxies: [ TW, HK, Bypass ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png'
+
+  # sing-box: selector BiliBili [Bypass, TW, HK]，默认 Bypass
+  - name: BiliBili
+    type: select
+    proxies: [ Bypass, TW, HK ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png'
+
   # sing-box: route.final = Available
   - name: Final
     type: select
@@ -324,26 +342,30 @@ rules:
   - RULE-SET,AppleCN,Bypass
   - RULE-SET,GameCN,Bypass
 
-  # ---- route.rules[8]: google → Google ----
+  # ---- route.rules[8] / [9] / [10]: paypal / bahamut / bilibili 独立组（须在 GeolocationNotCN 之前，否则被大类吃掉）----
+  - RULE-SET,PayPal,PayPal
+  - RULE-SET,Bahamut,Bahamut
+  - RULE-SET,BiliBili,BiliBili
+
+  # ---- route.rules[11]: google → Google ----
   - RULE-SET,Google,Google
 
-  # ---- route.rules[9]: netflix + hbo + primevideo → Media ----
+  # ---- route.rules[12]: netflix + hbo + primevideo → Media ----
   - RULE-SET,Netflix,Media
   - RULE-SET,HBO,Media
   - RULE-SET,PrimeVideo,Media
 
-  # ---- route.rules[10] / [11]: tiktok / spotify ----
+  # ---- route.rules[13] / [14]: tiktok / spotify ----
   - RULE-SET,TikTok,TikTok
   - RULE-SET,Spotify,Spotify
 
-  # ---- route.rules[12]: geolocation-!cn → Available ----
+  # ---- route.rules[15]: geolocation-!cn → Available ----
   - RULE-SET,GeolocationNotCN,Available
 
-  # ---- route.rules[13]: geosite-cn → Bypass ----
+  # ---- route.rules[16]: geosite-cn → Bypass ----
   - RULE-SET,GeositeCN,Bypass
 
-  # ---- route.rules[14]: geoip-cn AND NOT geolocation-!cn → Bypass ----
-  # GeolocationNotCN 已在上方匹配，此处等价于 AND NOT !cn
+  # ---- route.rules[17]: geoip-cn AND NOT geolocation-!cn → Bypass（GeolocationNotCN 已在上方匹配，此处等价于 AND NOT !cn）----
   - GEOIP,CN,Bypass,no-resolve
 
   # ---- sing-box route.final = Available ----
@@ -366,6 +388,15 @@ rule-providers:
   AI:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs'
+  PayPal:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs'
+  Bahamut:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs'
+  BiliBili:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.mrs'
   MicrosoftCN:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs'

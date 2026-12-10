@@ -225,6 +225,39 @@
       ]
     },
     {
+      "type": "selector",
+      "tag": "PayPal",
+      "outbounds": [
+        "Available",
+        "US",
+        "SG",
+        "JP",
+        "HK",
+        "TW",
+        "KR",
+        "EU",
+        "Direct"
+      ]
+    },
+    {
+      "type": "selector",
+      "tag": "Bahamut",
+      "outbounds": [
+        "TW",
+        "HK",
+        "Bypass"
+      ]
+    },
+    {
+      "type": "selector",
+      "tag": "BiliBili",
+      "outbounds": [
+        "Bypass",
+        "TW",
+        "HK"
+      ]
+    },
+    {
       "type": "urltest",
       "tag": "Auto",
       "use_all_providers": true,
@@ -345,11 +378,6 @@
             "port": 853
           },
           {
-            "network": "udp",
-            "port": 443,
-            "rule_set": "geolocation-!cn"
-          },
-          {
             "protocol": "stun"
           }
         ],
@@ -366,6 +394,18 @@
           "category-games@cn"
         ],
         "outbound": "Bypass"
+      },
+      {
+        "rule_set": "paypal",
+        "outbound": "PayPal"
+      },
+      {
+        "rule_set": "bahamut",
+        "outbound": "Bahamut"
+      },
+      {
+        "rule_set": "bilibili",
+        "outbound": "BiliBili"
       },
       {
         "rule_set": "google",
@@ -435,6 +475,21 @@
         "type": "remote",
         "tag": "category-ai-!cn",
         "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/category-ai-!cn.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "paypal",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/paypal.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "bahamut",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/bahamut.srs"
+      },
+      {
+        "type": "remote",
+        "tag": "bilibili",
+        "url": "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/sing/geo/geosite/bilibili.srs"
       },
       {
         "type": "remote",
