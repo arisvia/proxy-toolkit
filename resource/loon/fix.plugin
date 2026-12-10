@@ -5,7 +5,7 @@
 #!openUrl = http://boxjs.com
 
 # 为什么只有 Loon 需要：QX 的类型优先级 HOST > HOST-SUFFIX > HOST-WILDCARD > HOST-KEYWORD 压过书写顺序，Loon 域名类纯按顺序
-# 下面 101 条把 QX 已判对、Loon 判错的域名钉死：100 条该拦被宽后缀/关键词放过、1 条改走 Available
+# 下面 124 条把 QX 已判对、Loon 判错的域名钉死：100 条该拦被宽后缀/关键词放过、23 条该直连被 AppleProxy 后缀抢走、1 条改走 Available
 # 优先级：Loon 本地 > 插件 > 订阅，插件规则先于所有远程规则集生效
 
 [Rule]
@@ -121,6 +121,37 @@ DOMAIN, www7.springer.com, REJECT
 # 又拍云 CDN 统计
 DOMAIN, cocoawu.b0.upaiyun.com, REJECT
 DOMAIN, iosipa.b0.upaiyun.com, REJECT
+
+# Apple 侧对齐：Loon 的 AppleProxy(位18) 先于 AppleDirect(位19/20)，QX 靠 HOST 精确条目压过后缀
+# 调表顺序不可行——Apple_Domain 的 .apple.com 宽后缀会吃掉 AppleProxy 全部 39 个域名，Apple 组会失效
+# 该直连的（QX AppleDirect 有精确 HOST，Loon 被 AppleProxy 的后缀抢走）
+DOMAIN, amp-api-search-edge.apps.apple.com, DIRECT
+DOMAIN, amp-api-updates.apps.apple.com, DIRECT
+DOMAIN, amp-api.apps.apple.com, DIRECT
+DOMAIN, api-edge.apps.apple.com, DIRECT
+DOMAIN, api.apps.apple.com, DIRECT
+DOMAIN, app-site-association.cdn-apple.com, DIRECT
+DOMAIN, appleid.cdn-apple.com, DIRECT
+DOMAIN, apps.apple.com, DIRECT
+DOMAIN, audio-ssl.itunes.apple.com, DIRECT
+DOMAIN, cstat.cdn-apple.com, DIRECT
+DOMAIN, hls-amt.itunes.apple.com, DIRECT
+DOMAIN, hls.itunes.apple.com, DIRECT
+DOMAIN, icloud.cdn-apple.com, DIRECT
+DOMAIN, mask-api.fe.apple-dns.net, DIRECT
+DOMAIN, mask-t.apple-dns.net, DIRECT
+DOMAIN, mask.apple-dns.net, DIRECT
+DOMAIN, ml.cdn-apple.com, DIRECT
+DOMAIN, ocsp.apple.com, DIRECT
+DOMAIN, publicassets.cdn-apple.com, DIRECT
+DOMAIN, shazam-insights.cdn-apple.com, DIRECT
+DOMAIN, store.storeimages.cdn-apple.com, DIRECT
+DOMAIN, updates-http.cdn-apple.com, DIRECT
+DOMAIN, updates.cdn-apple.com, DIRECT
+
+# 该走 Apple 组的 4 个（被 Direct 的 icloud.com 关键词、广告表的 comscoreresearch.com 后缀抢走）
+# 放 apple.plugin 而非这里：本插件的 PROXY 映射 policy=Available，那 4 个要的是 Apple 组
+# gspe1-ssl.ls.apple.com 不在此列——apple.plugin 已有 DIRECT，是 iRingo 的刻意设计
 
 # 删 Copilot 表后 QX 由 Proxy 的精确条目判 Available，Loon 落 Microsoft 后缀；插件策略组要用 PROXY + 主配置 policy=Available 映射
 DOMAIN, copilot.microsoft.com, PROXY

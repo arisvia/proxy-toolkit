@@ -15,6 +15,13 @@ DOMAIN, direction2.is.autonavi.com, DIRECT
 DOMAIN, known-issues.apple.com, REJECT-DROP
 DOMAIN, gateway.icloud.com, PROXY
 
+# 对齐 QX：QX 的 AppleProxy.list 有这 4 个精确 HOST，判 Apple 组；Loon 侧被 Direct 的 icloud.com 关键词
+# 或广告表的 comscoreresearch.com 后缀抢走。本插件 PROXY 映射 policy=Apple
+DOMAIN, mask-api.icloud.com, PROXY
+DOMAIN, mask-h2.icloud.com, PROXY
+DOMAIN, mask.icloud.com, PROXY
+DOMAIN, apple.comscoreresearch.com, PROXY
+
 [Rewrite]
 ^https?:\/\/play-cdn\.itunes\.apple\.com header https://play.itunes.apple.com
 ^https?:\/\/play-edge-cdn\.itunes\.apple\.com header https://play-edge.itunes.apple.com
