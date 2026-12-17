@@ -19,7 +19,7 @@
       {
         "type": "fakeip",
         "tag": "remote",
-        "inet4_range": "198.18.0.0/16",
+        "inet4_range": "198.20.0.0/16",
         "inet6_range": "2001:db8::/32"
       }
     ],
@@ -77,47 +77,12 @@
       "connection_receive_window": 0
     }
   ],
-  "endpoints": [
-    {
-      "type": "wireguard",
-      "tag": "WARP",
-      "system": false,
-      "mtu": 1280,
-      "address": [
-      ],
-      "private_key": "",
-      "peers": [
-        {
-          "address": "",
-          "port": 2408,
-          "public_key": "",
-          "allowed_ips": [
-            "0.0.0.0/0",
-            "::/0"
-          ],
-          "persistent_keepalive_interval": 30
-        }
-      ],
-      "detour": "Available"
-    }
-  ],
   "inbounds": [
     {
       "type": "tproxy",
       "tag": "tproxy-in",
       "listen": "::",
       "listen_port": 12345
-    },
-    {
-      "type": "tun",
-      "tag": "tun-in",
-      "address": [
-        "172.18.0.1/30",
-        "fdfe:dcba:9876::1/126"
-      ],
-      "auto_route": true,
-      "strict_route": true,
-      "auto_redirect": true
     }
   ],
   "outbounds": [
@@ -145,7 +110,6 @@
       "type": "selector",
       "tag": "AI",
       "outbounds": [
-        "WARP",
         "US",
         "SG",
         "JP",
@@ -160,7 +124,6 @@
       "type": "selector",
       "tag": "Google",
       "outbounds": [
-        "WARP",
         "US",
         "SG",
         "JP",

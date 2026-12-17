@@ -1,16 +1,13 @@
 # mihomo / Clash.Meta 配置
-# 分流语义与规则集完全对齐仓库根目录 sing-box.json
-# 规则集来源：MetaCubeX/meta-rules-dat（meta 分支 .mrs 二进制格式）
-# 下方 route.rules[N] 的下标与 sing-box.json 的 route.rules 数组下标一一对应
-# （[0] sniff、[1] hijack-dns 在 mihomo 侧由 sniffer / dns 配置承担，不占规则行）
+# 分流语义与规则集对齐 sing-box.json；规则集取自 MetaCubeX/meta-rules-dat（.mrs）
+# rules 注释里的 route.rules[N] 指 sing-box.json 的下标；sniff / hijack-dns 由 sniffer / dns 承担
 
 ipv6: true
 mixed-port: 7890
-# tproxy 透明代理端口（Linux/Android 专属），与 sing-box.json 的 tproxy-in 一致
-# 需配合 tproxy.sh 使用：NFT_TABLE=mihomo PROXY_PORT=12345 ./tproxy.sh start
+# tproxy 端口与 sing-box.json 的 tproxy-in 一致
+# 用法：NFT_TABLE=mihomo PROXY_PORT=12345 ./tproxy.sh start
 tproxy-port: 12345
-# mihomo 自身出站流量的 mark，供 tproxy.sh 的 OUTPUT 链放行，避免回环
-# 与 sing-box 的 route.default_mark 同值
+# 出站 mark 供 tproxy.sh 的 OUTPUT 链放行；与 sing-box 的 route.default_mark 同值
 routing-mark: 255
 allow-lan: true
 unified-delay: true
@@ -31,9 +28,8 @@ profile:
   store-selected: true
   store-fake-ip: true
 
-# 仅监听回环；需要局域网访问面板时改为 :9090 并设置 secret
+# 仅回环；需局域网访问面板时改 :9090 并设 secret
 external-controller: :9090
-# 与 sing-box 的 experimental.clash_api 使用同一个面板
 external-ui: ui
 external-ui-url: 'https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip'
 
@@ -41,10 +37,10 @@ dns:
   enable: true
   listen: :1053
   ipv6: true
-  prefer-h3: true
+  prefer-h3: false
   respect-rules: true
   enhanced-mode: fake-ip
-  fake-ip-range: 198.18.0.0/16
+  fake-ip-range: 198.20.0.0/16
   fake-ip-range6: 'fdfe:dcba:9876::/64'
   fake-ip-filter-mode: blacklist
   cache-size: 2048
@@ -72,27 +68,24 @@ dns:
     - '+.weixin.qq.com'
     - '+.battlenet.com.cn'
 
-  # 仅用于解析 DoH/DoT 服务器域名，必须是纯 IP
+  # 解析 DoH/DoT 服务器域名用，须为纯 IP
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
 
-  # 节点域名解析，避免节点走代理造成环路
+  # 节点域名解析，避免走代理成环
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
 
-  # 默认走国内（sing-box 的 evaluate → local）
+  # 默认国内（sing-box 的 evaluate → local）；UDP 项作 DoH 失效时的兜底
   nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
-    - https://120.53.53.53/dns-query
     - 223.5.5.5
-    - 119.29.29.29
 
-  # 对齐 sing-box dns.rules：
-  #   private / geosite-cn → local
-  #   geolocation-!cn      → global（经代理）
+  # 对齐 sing-box dns.rules：国内 → local，geolocation-!cn → 经 Available
+  # AI / Google 已含于 GeolocationNotCN 且指向同一组服务器，不单列
   nameserver-policy:
     'rule-set:Private,GeositeCN':
       - https://223.5.5.5/dns-query
@@ -100,36 +93,15 @@ dns:
     'rule-set:GeolocationNotCN':
       - https://1.1.1.1/dns-query#Available
       - https://dns.google/dns-query#Available
-    'rule-set:AI':
-      - https://1.1.1.1/dns-query#Available
-      - https://dns.google/dns-query#Available
-    'rule-set:Google':
-      - https://1.1.1.1/dns-query#Available
-      - https://dns.google/dns-query#Available
 
 tun:
-  enable: true
-  # mihomo 自研栈，较 mixed 更省内存；如遇兼容问题改回 mixed
+  # OpenWrt 上只走 tproxy；auto_route 会与 tproxy.sh 的策略路由（ip rule pref 100）打架
+  enable: false
+  # 以下仅在 enable: true 时生效，留作其他平台的备用配置
   stack: mips
-  auto-route: true
-  auto-redirect: true
-  strict-route: true
-  auto-detect-interface: true
-
   dns-hijack:
     - any:53
     - tcp://any:53
-
-  mtu: 1480
-  gso: true
-  gso-max-size: 65536
-  udp-timeout: 300
-
-  # 原 tun-excluded-routes 不是 mihomo 的合法顶层键，应写在这里
-  route-exclude-address:
-    - 224.0.0.0/3
-    - 239.255.255.250/32
-    - 255.255.255.255/32
 
 sniffer:
   enable: true
@@ -144,7 +116,7 @@ sniffer:
       ports: [ 443, 8443 ]
       override-destination: true
 
-  # 强制嗅探，防止 fake-ip 下域名丢失
+  # 强制嗅探，防 fake-ip 下域名丢失
   force-domain:
     - '+.v2ex.com'
     - '+.youtube.com'
@@ -153,7 +125,7 @@ sniffer:
     - '+.telegram.org'
     - '+.twitch.tv'
 
-  # 禁止嗅探，避免推送 / 局域网异常
+  # 禁嗅探，避免推送 / 局域网异常
   skip-domain:
     - 'Mijia Cloud'
     - '+.push.apple.com'
@@ -162,23 +134,7 @@ sniffer:
     - '+.lan'
     - 'localhost'
 
-# 静态出站。私钥留空：公开参考不放凭据，自用时填入自己的 WARP private_key
-proxies:
-  - name: WARP
-    type: wireguard
-    server: ''
-    port: 2408
-    ip: ''
-    ipv6: ''
-    private-key: ''
-    public-key: ''
-    reserved: [ 0, 0, 0 ]
-    udp: true
-    mtu: 1280
-    # 对齐 sing-box endpoints.WARP 的 detour: Available
-    dialer-proxy: Available
-    remote-dns-resolve: true
-    dns: [ 1.1.1.1 ]
+# 无静态出站（sing-box 已移除 WARP endpoint）
 
 proxy-providers:
   firefly:
@@ -213,16 +169,16 @@ proxy-groups:
     include-all: true
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png'
 
-  # sing-box: selector AI [WARP, US, SG, JP, HK, TW, KR, EU, Available]，默认 WARP
+  # sing-box: selector AI [US, SG, JP, HK, TW, KR, EU, Available]
   - name: AI
     type: select
-    proxies: [ WARP, US, SG, JP, HK, TW, KR, EU, Available ]
+    proxies: [ US, SG, JP, HK, TW, KR, EU, Available ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png'
 
-  # sing-box: selector Google [WARP, US, SG, JP, HK, TW, KR, EU, Available]，默认 WARP
+  # sing-box: selector Google [US, SG, JP, HK, TW, KR, EU, Available]
   - name: Google
     type: select
-    proxies: [ WARP, US, SG, JP, HK, TW, KR, EU, Available ]
+    proxies: [ US, SG, JP, HK, TW, KR, EU, Available ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png'
 
   # sing-box: selector Media，默认 US
@@ -267,7 +223,7 @@ proxy-groups:
     proxies: [ Bypass, TW, HK ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png'
 
-  # sing-box: route.final = Available
+  # sing-box 无 Final 组，route.final 直接指向 Available；此处多一层手选开关
   - name: Final
     type: select
     proxies: [ Available, DIRECT ]
@@ -330,7 +286,7 @@ rules:
   - RULE-SET,Ads,REJECT
 
   # ---- route.rules[5]: DoT / STUN → reject ----
-  # udp/443 不在此拒绝：mihomo 的 sniffer 能解出 QUIC SNI，域名规则照常生效
+  # 上游留 QUIC（只管分流，sniffer 能解 QUIC SNI）；下游 Loon / QX 丢 QUIC（复写脚本只对 TCP 生效）
   - DST-PORT,853,REJECT
   - DST-PORT,3478,REJECT
 
@@ -342,7 +298,7 @@ rules:
   - RULE-SET,AppleCN,Bypass
   - RULE-SET,GameCN,Bypass
 
-  # ---- route.rules[8] / [9] / [10]: paypal / bahamut / bilibili 独立组（须在 GeolocationNotCN 之前，否则被大类吃掉）----
+  # ---- route.rules[8-10]: paypal / bahamut / bilibili（须在 GeolocationNotCN 之前，否则被大类吃掉）----
   - RULE-SET,PayPal,PayPal
   - RULE-SET,Bahamut,Bahamut
   - RULE-SET,BiliBili,BiliBili
@@ -365,7 +321,7 @@ rules:
   # ---- route.rules[16]: geosite-cn → Bypass ----
   - RULE-SET,GeositeCN,Bypass
 
-  # ---- route.rules[17]: geoip-cn AND NOT geolocation-!cn → Bypass（GeolocationNotCN 已在上方匹配，此处等价于 AND NOT !cn）----
+  # ---- route.rules[17]: geoip-cn → Bypass（!cn 已在上方匹配）----
   - GEOIP,CN,Bypass,no-resolve
 
   # ---- sing-box route.final = Available ----
