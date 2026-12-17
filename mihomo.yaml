@@ -158,7 +158,6 @@ proxy-providers:
       protocol: smux
 
 proxy-groups:
-  # sing-box: selector Available [Auto, HK, TW, JP, KR, US, SG, EU, Direct]
   - name: Available
     type: select
     proxies: [ Auto, Static, HK, TW, JP, KR, US, SG, EU, DIRECT ]
@@ -169,61 +168,51 @@ proxy-groups:
     include-all: true
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png'
 
-  # sing-box: selector AI [US, SG, JP, HK, TW, KR, EU, Available]
   - name: AI
     type: select
-    proxies: [ US, SG, JP, HK, TW, KR, EU, Available ]
+    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png'
 
-  # sing-box: selector Google [US, SG, JP, HK, TW, KR, EU, Available]
-  - name: Google
-    type: select
-    proxies: [ US, SG, JP, HK, TW, KR, EU, Available ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png'
-
-  # sing-box: selector Media，默认 US
-  - name: Media
+  - name: PayPal
     type: select
     proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Media.png'
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png'
 
-  # sing-box: selector TikTok，默认 SG
-  - name: TikTok
-    type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png'
-
-  # sing-box: selector Spotify，默认 US
   - name: Spotify
     type: select
     proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png'
 
-  # sing-box: selector Bypass [Direct, Available]
-  - name: Bypass
+  - name: TikTok
     type: select
-    proxies: [ DIRECT, Available, HK, TW, JP, KR, US, SG, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png'
+    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png'
 
-  # sing-box: selector PayPal [Available, US, SG, JP, HK, TW, KR, EU, Direct]
-  - name: PayPal
-    type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU, DIRECT ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png'
-
-  # sing-box: selector Bahamut [TW, HK, Bypass]，默认 TW
   - name: Bahamut
     type: select
-    proxies: [ TW, HK, Bypass ]
+    proxies: [ Bypass, TW, HK ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png'
 
-  # sing-box: selector BiliBili [Bypass, TW, HK]，默认 Bypass
   - name: BiliBili
     type: select
     proxies: [ Bypass, TW, HK ]
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png'
 
-  # sing-box 无 Final 组，route.final 直接指向 Available；此处多一层手选开关
+  - name: Media
+    type: select
+    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Media.png'
+
+  - name: Google
+    type: select
+    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png'
+
+  - name: Bypass
+    type: select
+    proxies: [ DIRECT, Available ]
+    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png'
+
   - name: Final
     type: select
     proxies: [ Available, DIRECT ]
@@ -235,8 +224,7 @@ proxy-groups:
       url: https://www.gstatic.com/generate_204
       include-all: true
       tolerance: 50
-      interval: 600
-    lazy: false
+      interval: 86400
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png'
 
   - name: HK
@@ -274,58 +262,43 @@ proxy-groups:
     filter: '(?i)(🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇪🇺|德国|德國|法兰克福|法蘭克福|英国|英國|伦敦|倫敦|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|DE|DEU|Germany|Frankfurt|UK|GB|GBR|United Kingdom|Britain|London|FR|FRA|France|Paris|NL|NLD|Netherlands|Amsterdam)'
     icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/European_Union.png'
 
-rules:
-  # ---- sing-box route.rules[2]: udp/123 → Direct ----
-  - AND,((NETWORK,udp),(DST-PORT,123)),DIRECT
 
-  # ---- route.rules[3]: private + geoip-private → Direct ----
+rules:
+  # ---- route.rules[1]: NTP 直连 ----
+  - AND,((NETWORK,udp),(DST-PORT,123)),DIRECT
+  # ---- route.rules[2-3]: 私有地址直连 ----
   - RULE-SET,Private,DIRECT
   - GEOIP,LAN,DIRECT,no-resolve
-
-  # ---- route.rules[4]: category-ads-all → reject ----
+  # ---- route.rules[4]: 广告拦截 ----
   - RULE-SET,Ads,REJECT
-
   # ---- route.rules[5]: DoT / STUN → reject ----
   # 上游留 QUIC（只管分流，sniffer 能解 QUIC SNI）；下游 Loon / QX 丢 QUIC（复写脚本只对 TCP 生效）
   - DST-PORT,853,REJECT
   - DST-PORT,3478,REJECT
-
-  # ---- route.rules[6]: category-ai-!cn → AI ----
+  # ---- route.rules[6]: AI ----
   - RULE-SET,AI,AI
-
-  # ---- route.rules[7]: microsoft@cn + apple-cn + category-games@cn → Bypass ----
+  # ---- route.rules[7]: 国内服务直连 ----
   - RULE-SET,MicrosoftCN,Bypass
   - RULE-SET,AppleCN,Bypass
   - RULE-SET,GameCN,Bypass
-
-  # ---- route.rules[8-10]: paypal / bahamut / bilibili（须在 GeolocationNotCN 之前，否则被大类吃掉）----
+  # ---- route.rules[8-11]: 业务组（须在 GeolocationNotCN 之前，否则被大类吃掉）----
   - RULE-SET,PayPal,PayPal
+  - RULE-SET,Spotify,Spotify
+  - RULE-SET,TikTok,TikTok
   - RULE-SET,Bahamut,Bahamut
   - RULE-SET,BiliBili,BiliBili
-
-  # ---- route.rules[11]: google → Google ----
-  - RULE-SET,Google,Google
-
-  # ---- route.rules[12]: netflix + hbo + primevideo → Media ----
+  # ---- route.rules[13]: 流媒体合组 ----
   - RULE-SET,Netflix,Media
   - RULE-SET,HBO,Media
   - RULE-SET,PrimeVideo,Media
-
-  # ---- route.rules[13] / [14]: tiktok / spotify ----
-  - RULE-SET,TikTok,TikTok
-  - RULE-SET,Spotify,Spotify
-
-  # ---- route.rules[15]: geolocation-!cn → Available ----
+  # ---- route.rules[14]: Google ----
+  - RULE-SET,Google,Google
+  # ---- route.rules[15-17]: 大类兜底 ----
   - RULE-SET,GeolocationNotCN,Available
-
-  # ---- route.rules[16]: geosite-cn → Bypass ----
   - RULE-SET,GeositeCN,Bypass
-
-  # ---- route.rules[17]: geoip-cn → Bypass（!cn 已在上方匹配）----
   - GEOIP,CN,Bypass,no-resolve
-
-  # ---- sing-box route.final = Available ----
   - MATCH,Final
+
 
 rule-providers:
   Private:
@@ -335,24 +308,12 @@ rule-providers:
       format: mrs
       interval: 86400
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs'
-  Ads:
-    <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs'
   GeolocationNotCN:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs'
   AI:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs'
-  PayPal:
-    <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs'
-  Bahamut:
-    <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs'
-  BiliBili:
-    <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.mrs'
   MicrosoftCN:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs'
@@ -362,9 +323,21 @@ rule-providers:
   GameCN:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.mrs'
-  Google:
+  PayPal:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs'
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs'
+  Spotify:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs'
+  TikTok:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs'
+  Bahamut:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs'
+  BiliBili:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.mrs'
   Netflix:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs'
@@ -374,12 +347,12 @@ rule-providers:
   PrimeVideo:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs'
-  TikTok:
+  Google:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs'
-  Spotify:
-    <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs'
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs'
   GeositeCN:
     <<: *mrs
     url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs'
+  Ads:
+    <<: *mrs
+    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs'
