@@ -230,7 +230,7 @@ proxy-groups:
       type: url-test
       url: https://www.gstatic.com/generate_204
       include-all: true
-      tolerance: 50
+      tolerance: 100
       interval: 86400
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"
 

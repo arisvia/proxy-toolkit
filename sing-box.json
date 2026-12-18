@@ -237,7 +237,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     },
     {
       "type": "urltest",
@@ -246,7 +246,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     },
     {
       "type": "urltest",
@@ -255,7 +255,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     },
     {
       "type": "urltest",
@@ -264,7 +264,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     },
     {
       "type": "urltest",
@@ -273,7 +273,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     },
     {
       "type": "urltest",
@@ -282,7 +282,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     },
     {
       "type": "urltest",
@@ -291,7 +291,7 @@
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
       "interval": "24h0m0s",
-      "tolerance": 80
+      "tolerance": 100
     }
   ],
   "providers": [
