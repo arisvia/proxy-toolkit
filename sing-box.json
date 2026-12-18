@@ -227,7 +227,7 @@
       "tag": "Auto",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -236,7 +236,7 @@
       "include": "(?i)(🇭🇰|香港|港|\\bHK\\b|\\bHKG\\b|Hong Kong|HongKong)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -245,7 +245,7 @@
       "include": "(?i)(🇹🇼|台湾|台灣|台北|新北|\\bTW\\b|\\bTWN\\b|Taiwan|Taipei)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -254,7 +254,7 @@
       "include": "(?i)(🇯🇵|日本|东京|東京|大阪|埼玉|川日|泉日|沪日|深日|\\bJP\\b|\\bJPN\\b|Japan|Tokyo|Osaka|Saitama)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -263,7 +263,7 @@
       "include": "(?i)(🇰🇷|韩国|韓国|韓國|韩|韓|首尔|首爾|\\bKR\\b|\\bKOR\\b|Korea|Seoul)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -272,7 +272,7 @@
       "include": "(?i)(🇺🇸|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|圣克拉拉|西雅图|西雅圖|芝加哥|达拉斯|達拉斯|纽约|紐約|凤凰城|鳳凰城|波特兰|波特蘭|俄勒冈|俄勒岡|硅谷|矽谷|拉斯维加斯|拉斯維加斯|\\bUS\\b|\\bUSA\\b|United States|America)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -281,7 +281,7 @@
       "include": "(?i)(🇸🇬|新加坡|狮城|獅城|\\bSG\\b|\\bSGP\\b|Singapore)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     },
     {
@@ -290,7 +290,7 @@
       "include": "(?i)(🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇪🇺|德国|德國|法兰克福|法蘭克福|英国|英國|伦敦|倫敦|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|\\bDE\\b|\\bDEU\\b|Germany|Frankfurt|\\bUK\\b|\\bGB\\b|\\bGBR\\b|United Kingdom|Britain|London|\\bFR\\b|France|Paris|\\bNL\\b|Netherlands|Amsterdam|Europe)",
       "use_all_providers": true,
       "url": "https://www.gstatic.com/generate_204",
-      "interval": "24h0m0s",
+      "interval": "30m0s",
       "tolerance": 100
     }
   ],

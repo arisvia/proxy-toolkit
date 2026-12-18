@@ -153,8 +153,8 @@ proxy-providers:
     health-check:
       enable: true
       url: https://cp.cloudflare.com/generate_204
-      # 与组 &test、sing-box urltest、下游 Loon/QX 统一到 86400：路由器常驻，600s 持续耗机场流量
-      interval: 86400
+      # 路由器常驻，节点失效要靠它尽快切走；组内 &test 的 86400 只管策略组选路
+      interval: 600
       timeout: 5
       lazy: true
       expected-status: "204"
