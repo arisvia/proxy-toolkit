@@ -2,8 +2,7 @@
 # 分流语义与规则集对齐 sing-box.json；规则集取自 MetaCubeX/meta-rules-dat（.mrs）
 # rules 注释里的 route.rules[N] 指 sing-box.json 的下标；sniff / hijack-dns 由 sniffer / dns 承担
 
-# 顶层 ipv6 保持 true：false 会直接拒掉 v6 目标，挡掉下游手写的 v6 字面量节点。
-# 普通域名不走 v6 靠 dns.ipv6: false（官方推荐组合）
+# 保持 true：false 会直接拒掉 v6 目标，挡掉下游手写的 v6 字面量节点；普通域名不走 v6 靠 dns.ipv6: false
 ipv6: true
 mixed-port: 7890
 # tproxy 端口与 sing-box.json 的 tproxy-in 一致
@@ -44,8 +43,7 @@ dns:
   respect-rules: true
   enhanced-mode: fake-ip
   fake-ip-range: 198.20.0.0/16
-  # 不能落在 tproxy.sh byp6（fc00::/7）内，否则 v6 fakeip 绕过 tproxy、反查不到映射。
-  # 与 sing-box 同段：两份二选一跑，fakeip 池应一致（v4 侧同理）
+  # 不能落在 tproxy.sh byp6（fc00::/7）内，否则绕过 tproxy 反查不到映射；与 sing-box 同段（二选一跑，池应一致）
   fake-ip-range6: "2001:db8::/32"
   fake-ip-filter-mode: blacklist
   cache-size: 2048
@@ -236,37 +234,37 @@ proxy-groups:
 
   - name: HK
     <<: *test
-    filter: "(?i)(🇭🇰|香港|港|HK|Hong)"
+    filter: "(?i)(🇭🇰|香港|港|\bHK\b|\bHKG\b|Hong Kong|HongKong)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"
 
   - name: TW
     <<: *test
-    filter: "(?i)(🇹🇼|台湾|台灣|台|TW|Tai)"
+    filter: "(?i)(🇹🇼|台湾|台灣|台北|新北|\bTW\b|\bTWN\b|Taiwan|Taipei)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"
 
   - name: JP
     <<: *test
-    filter: "(?i)(🇯🇵|日本|川日|东京|東京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
+    filter: "(?i)(🇯🇵|日本|东京|東京|大阪|埼玉|川日|泉日|沪日|深日|\bJP\b|\bJPN\b|Japan|Tokyo|Osaka|Saitama)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"
 
   - name: KR
     <<: *test
-    filter: "(?i)(🇰🇷|韩国|韓国|韓國|首尔|首爾|韩|韓|KR|KOR|Korea)"
+    filter: "(?i)(🇰🇷|韩国|韓国|韓國|韩|韓|首尔|首爾|\bKR\b|\bKOR\b|Korea|Seoul)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"
 
   - name: US
     <<: *test
-    filter: "(?i)(🇺🇸|美国|美國|美西|美东|美東|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|鳳凰城|费利蒙|硅谷|矽谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖何塞|圣克拉拉|西雅图|西雅圖|芝加哥|纽约|紐約|US|USA|United States)"
+    filter: "(?i)(🇺🇸|美国|美國|美西|美东|美東|洛杉矶|洛杉磯|圣何塞|聖何塞|圣克拉拉|西雅图|西雅圖|芝加哥|达拉斯|達拉斯|纽约|紐約|凤凰城|鳳凰城|波特兰|波特蘭|俄勒冈|俄勒岡|硅谷|矽谷|拉斯维加斯|拉斯維加斯|\bUS\b|\bUSA\b|United States|America)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"
 
   - name: SG
     <<: *test
-    filter: "(?i)(🇸🇬|新加坡|坡|狮城|獅城|SG|SGP|Singapore)"
+    filter: "(?i)(🇸🇬|新加坡|狮城|獅城|\bSG\b|\bSGP\b|坡|Singapore)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
 
   - name: EU
     <<: *test
-    filter: "(?i)(🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇪🇺|德国|德國|法兰克福|法蘭克福|英国|英國|伦敦|倫敦|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|DE|DEU|Germany|Frankfurt|UK|GB|GBR|United Kingdom|Britain|London|FR|FRA|France|Paris|NL|NLD|Netherlands|Amsterdam)"
+    filter: "(?i)(🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇪🇺|德国|德國|法兰克福|法蘭克福|英国|英國|伦敦|倫敦|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|\bDE\b|\bDEU\b|Germany|Frankfurt|\bUK\b|\bGB\b|\bGBR\b|United Kingdom|Britain|London|\bFR\b|France|Paris|\bNL\b|Netherlands|Amsterdam|Europe)"
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/European_Union.png"
 
 rules:
