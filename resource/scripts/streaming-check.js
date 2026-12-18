@@ -1,8 +1,8 @@
 /*
  * 流媒体解锁检测：Quantumult X 与 Loon 共用一份脚本
  *
- *   Quantumult X  [task_local]  event-interaction .../streaming-check.js, tag=StreamCheck
- *   Loon          [Script]      generic script-path=.../streaming-check.js, tag=StreamCheck
+ *   Quantumult X  [task_local]  event-interaction .../streaming-check.js, tag=Stream
+ *   Loon          [Script]      generic script-path=.../streaming-check.js, tag=Stream
  *
  * 跨运行时契约（按官方样例核对）：
  *   QX  $task.fetch({url, headers, opts:{policy, redirection:false}}) → response.statusCode（sample-task.js:52）

@@ -2,6 +2,8 @@
 # 分流语义与规则集对齐 sing-box.json；规则集取自 MetaCubeX/meta-rules-dat（.mrs）
 # rules 注释里的 route.rules[N] 指 sing-box.json 的下标；sniff / hijack-dns 由 sniffer / dns 承担
 
+# 顶层 ipv6 保持 true：false 会直接拒掉 v6 目标，挡掉下游手写的 v6 字面量节点。
+# 普通域名不走 v6 靠 dns.ipv6: false（官方推荐组合）
 ipv6: true
 mixed-port: 7890
 # tproxy 端口与 sing-box.json 的 tproxy-in 一致
@@ -21,8 +23,8 @@ disable-keep-alive: false
 geo-auto-update: true
 geodata-mode: false
 geox-url:
-  mmdb: 'https://geodata.kelee.one/Country-Masaiki.mmdb'
-  asn: 'https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb'
+  mmdb: "https://geodata.kelee.one/Country-Masaiki.mmdb"
+  asn: "https://geodata.kelee.one/GeoLite2-ASN-P3TERX.mmdb"
 
 profile:
   store-selected: true
@@ -31,17 +33,20 @@ profile:
 # 仅回环；需局域网访问面板时改 :9090 并设 secret
 external-controller: :9090
 external-ui: ui
-external-ui-url: 'https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip'
+external-ui-url: "https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip"
 
 dns:
   enable: true
   listen: :1053
-  ipv6: true
+  # 不给普通域名返回 AAAA（避免节点出口不支持 v6 时超时）；顶层 ipv6 仍为 true，故 v6 字面量目标不被拒
+  ipv6: false
   prefer-h3: false
   respect-rules: true
   enhanced-mode: fake-ip
   fake-ip-range: 198.20.0.0/16
-  fake-ip-range6: 'fdfe:dcba:9876::/64'
+  # 不能落在 tproxy.sh byp6（fc00::/7）内，否则 v6 fakeip 绕过 tproxy、反查不到映射。
+  # 与 sing-box 同段：两份二选一跑，fakeip 池应一致（v4 侧同理）
+  fake-ip-range6: "2001:db8::/32"
   fake-ip-filter-mode: blacklist
   cache-size: 2048
   cache-algorithm: arc
@@ -50,23 +55,23 @@ dns:
   use-system-hosts: false
 
   fake-ip-filter:
-    - '*.lan'
-    - '*.local'
-    - '*.localdomain'
-    - '*.internal'
-    - '*.home.arpa'
-    - 'localhost.ptlogin2.qq.com'
-    - '+.msftconnecttest.com'
-    - '+.msftncsi.com'
-    - 'time.windows.com'
-    - 'time.*.com'
-    - '+.pool.ntp.org'
-    - '+.ntp.org'
-    - 'stun.*'
-    - '+.stunprotocol.org'
+    - "*.lan"
+    - "*.local"
+    - "*.localdomain"
+    - "*.internal"
+    - "*.home.arpa"
+    - "localhost.ptlogin2.qq.com"
+    - "+.msftconnecttest.com"
+    - "+.msftncsi.com"
+    - "time.windows.com"
+    - "time.*.com"
+    - "+.pool.ntp.org"
+    - "+.ntp.org"
+    - "stun.*"
+    - "+.stunprotocol.org"
     # 局域网互传 / 语音需要真实解析
-    - '+.weixin.qq.com'
-    - '+.battlenet.com.cn'
+    - "+.weixin.qq.com"
+    - "+.battlenet.com.cn"
 
   # 解析 DoH/DoT 服务器域名用，须为纯 IP
   default-nameserver:
@@ -86,13 +91,14 @@ dns:
 
   # 对齐 sing-box dns.rules：国内 → local，geolocation-!cn → 经 Available
   # AI / Google 已含于 GeolocationNotCN 且指向同一组服务器，不单列
+  # 境外 DoH 用 IP 字面量，与 sing-box 的 global 一致（域名形式需另配 domain_resolver）
   nameserver-policy:
-    'rule-set:Private,GeositeCN':
+    "rule-set:Private,GeositeCN":
       - https://223.5.5.5/dns-query
       - 223.5.5.5
-    'rule-set:GeolocationNotCN':
-      - https://1.1.1.1/dns-query#Available
-      - https://dns.google/dns-query#Available
+    "rule-set:GeolocationNotCN":
+      - https://8.8.8.8/dns-query#Available
+      - https://8.8.4.4/dns-query#Available
 
 tun:
   # OpenWrt 上只走 tproxy；auto_route 会与 tproxy.sh 的策略路由（ip rule pref 100）打架
@@ -107,32 +113,32 @@ sniffer:
   enable: true
   sniff:
     HTTP:
-      ports: [ '80', 8080-8880 ]
+      ports: ["80", 8080-8880]
       override-destination: true
     TLS:
-      ports: [ 443, 8443 ]
+      ports: [443, 8443]
       override-destination: true
     QUIC:
-      ports: [ 443, 8443 ]
+      ports: [443, 8443]
       override-destination: true
 
   # 强制嗅探，防 fake-ip 下域名丢失
   force-domain:
-    - '+.v2ex.com'
-    - '+.youtube.com'
-    - '+.googlevideo.com'
-    - '+.spotify.com'
-    - '+.telegram.org'
-    - '+.twitch.tv'
+    - "+.v2ex.com"
+    - "+.youtube.com"
+    - "+.googlevideo.com"
+    - "+.spotify.com"
+    - "+.telegram.org"
+    - "+.twitch.tv"
 
   # 禁嗅探，避免推送 / 局域网异常
   skip-domain:
-    - 'Mijia Cloud'
-    - '+.push.apple.com'
-    - '+.icloud.com'
-    - '+.local'
-    - '+.lan'
-    - 'localhost'
+    - "Mijia Cloud"
+    - "+.push.apple.com"
+    - "+.icloud.com"
+    - "+.local"
+    - "+.lan"
+    - "localhost"
 
 # 无静态出站（sing-box 已移除 WARP endpoint）
 
@@ -143,14 +149,15 @@ proxy-providers:
     interval: 86400
     proxy: DIRECT
     lazy: true
-    url: 'https://sub.store/download/Firefly'
+    url: "https://example.com/subscription.txt"
     health-check:
       enable: true
       url: https://cp.cloudflare.com/generate_204
-      interval: 600
+      # 与组 &test、sing-box urltest、下游 Loon/QX 统一到 86400：路由器常驻，600s 持续耗机场流量
+      interval: 86400
       timeout: 5
       lazy: true
-      expected-status: '204'
+      expected-status: "204"
       method: HEAD
     smux:
       enabled: true
@@ -160,63 +167,63 @@ proxy-providers:
 proxy-groups:
   - name: Available
     type: select
-    proxies: [ Auto, Static, HK, TW, JP, KR, US, SG, EU, DIRECT ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png'
+    proxies: [Auto, Static, HK, TW, JP, KR, US, SG, EU, DIRECT]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Available.png"
 
   - name: Static
     type: select
     include-all: true
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png'
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Static.png"
 
   - name: AI
     type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png'
+    proxies: [Available, US, SG, JP, HK, TW, KR, EU]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/AI.png"
 
   - name: PayPal
     type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png'
+    proxies: [Available, US, SG, JP, HK, TW, KR, EU]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/PayPal.png"
 
   - name: Spotify
     type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png'
+    proxies: [Available, US, SG, JP, HK, TW, KR, EU]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Spotify.png"
 
   - name: TikTok
     type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png'
+    proxies: [Available, US, SG, JP, HK, TW, KR, EU]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/TikTok.png"
 
   - name: Bahamut
     type: select
-    proxies: [ Bypass, TW, HK ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png'
+    proxies: [Bypass, TW, HK]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bahamut.png"
 
   - name: BiliBili
     type: select
-    proxies: [ Bypass, TW, HK ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png'
+    proxies: [Bypass, TW, HK]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/bilibili.png"
 
   - name: Media
     type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Media.png'
+    proxies: [Available, US, SG, JP, HK, TW, KR, EU]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Media.png"
 
   - name: Google
     type: select
-    proxies: [ Available, US, SG, JP, HK, TW, KR, EU ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png'
+    proxies: [Available, US, SG, JP, HK, TW, KR, EU]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Google_Search.png"
 
   - name: Bypass
     type: select
-    proxies: [ DIRECT, Available ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png'
+    proxies: [DIRECT, Available]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Bypass.png"
 
   - name: Final
     type: select
-    proxies: [ Available, DIRECT ]
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png'
+    proxies: [Available, DIRECT]
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Final.png"
 
   - name: Auto
     <<: &test
@@ -225,43 +232,42 @@ proxy-groups:
       include-all: true
       tolerance: 50
       interval: 86400
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png'
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Auto.png"
 
   - name: HK
     <<: *test
-    filter: '(?i)(🇭🇰|香港|港|HK|Hong)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png'
+    filter: "(?i)(🇭🇰|香港|港|HK|Hong)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Hong_Kong.png"
 
   - name: TW
     <<: *test
-    filter: '(?i)(🇹🇼|台湾|台灣|台|TW|Tai)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png'
+    filter: "(?i)(🇹🇼|台湾|台灣|台|TW|Tai)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Taiwan.png"
 
   - name: JP
     <<: *test
-    filter: '(?i)(🇯🇵|日本|川日|东京|東京|大阪|泉日|埼玉|沪日|深日|JP|Japan)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png'
+    filter: "(?i)(🇯🇵|日本|川日|东京|東京|大阪|泉日|埼玉|沪日|深日|JP|Japan)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Japan.png"
 
   - name: KR
     <<: *test
-    filter: '(?i)(🇰🇷|韩国|韓国|韓國|首尔|首爾|韩|韓|KR|KOR|Korea)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png'
+    filter: "(?i)(🇰🇷|韩国|韓国|韓國|首尔|首爾|韩|韓|KR|KOR|Korea)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Korea.png"
 
   - name: US
     <<: *test
-    filter: '(?i)(🇺🇸|美国|美國|美西|美东|美東|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|鳳凰城|费利蒙|硅谷|矽谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖何塞|圣克拉拉|西雅图|西雅圖|芝加哥|纽约|紐約|US|USA|United States)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png'
+    filter: "(?i)(🇺🇸|美国|美國|美西|美东|美東|波特兰|波特蘭|达拉斯|達拉斯|俄勒冈|俄勒岡|凤凰城|鳳凰城|费利蒙|硅谷|矽谷|拉斯维加斯|拉斯維加斯|洛杉矶|洛杉磯|圣何塞|聖何塞|圣克拉拉|西雅图|西雅圖|芝加哥|纽约|紐約|US|USA|United States)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/United_States.png"
 
   - name: SG
     <<: *test
-    filter: '(?i)(🇸🇬|新加坡|坡|狮城|獅城|SG|SGP|Singapore)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png'
+    filter: "(?i)(🇸🇬|新加坡|坡|狮城|獅城|SG|SGP|Singapore)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/Singapore.png"
 
   - name: EU
     <<: *test
-    filter: '(?i)(🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇪🇺|德国|德國|法兰克福|法蘭克福|英国|英國|伦敦|倫敦|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|DE|DEU|Germany|Frankfurt|UK|GB|GBR|United Kingdom|Britain|London|FR|FRA|France|Paris|NL|NLD|Netherlands|Amsterdam)'
-    icon: 'https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/European_Union.png'
-
+    filter: "(?i)(🇩🇪|🇬🇧|🇫🇷|🇳🇱|🇪🇺|德国|德國|法兰克福|法蘭克福|英国|英國|伦敦|倫敦|法国|法國|巴黎|荷兰|荷蘭|阿姆斯特丹|DE|DEU|Germany|Frankfurt|UK|GB|GBR|United Kingdom|Britain|London|FR|FRA|France|Paris|NL|NLD|Netherlands|Amsterdam)"
+    icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/European_Union.png"
 
 rules:
   # ---- route.rules[1]: NTP 直连 ----
@@ -299,7 +305,6 @@ rules:
   - GEOIP,CN,Bypass,no-resolve
   - MATCH,Final
 
-
 rule-providers:
   Private:
     <<: &mrs
@@ -307,52 +312,52 @@ rule-providers:
       behavior: domain
       format: mrs
       interval: 86400
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/private.mrs"
   GeolocationNotCN:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/geolocation-!cn.mrs"
   AI:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ai-!cn.mrs"
   MicrosoftCN:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/microsoft@cn.mrs"
   AppleCN:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/apple-cn.mrs"
   GameCN:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-games@cn.mrs"
   PayPal:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/paypal.mrs"
   Spotify:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/spotify.mrs"
   TikTok:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/tiktok.mrs"
   Bahamut:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bahamut.mrs"
   BiliBili:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/bilibili.mrs"
   Netflix:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/netflix.mrs"
   HBO:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/hbo.mrs"
   PrimeVideo:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/primevideo.mrs"
   Google:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/google.mrs"
   GeositeCN:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/cn.mrs"
   Ads:
     <<: *mrs
-    url: 'https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs'
+    url: "https://raw.githubusercontent.com/MetaCubeX/meta-rules-dat/meta/geo/geosite/category-ads-all.mrs"

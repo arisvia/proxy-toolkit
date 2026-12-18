@@ -1,8 +1,8 @@
 /*
  * 节点地理位置检测：Quantumult X 与 Loon 共用一份脚本
  *
- *   Quantumult X  [task_local]  event-interaction .../geo-check.js, tag=GeoCheck
- *   Loon          [Script]      generic script-path=.../geo-check.js, tag=GeoCheck, timeout=15
+ *   Quantumult X  [task_local]  event-interaction .../geo-check.js, tag=GeoLocation
+ *   Loon          [Script]      generic script-path=.../geo-check.js, tag=GeoLocation, timeout=15
  *
  * 为什么需要这份脚本：QX 有内置的 [general] geo_location_checker = <HTTP API>, <解析脚本>，
  * 在节点/策略组上点一下就用该节点出口查地理位置。Loon 官方 [General] 没有对应键
@@ -11,7 +11,7 @@
  *  test-timeout / switch-node-after-failure-times / resource-parser / ssid-trigger / real-ip /
  *  interface-mode / force-http-engine-hosts / disable-udp-ports / disable-stun / geoip-url），
  * geoip-url / ipasn-url 是规则数据库，不是节点地理检测。所以 Loon 侧只能用 generic 脚本自建，
- * 交互方式与 streaming-check.js 一致：在脚本页点 GeoCheck，用当前选中节点/策略组跑。
+ * 交互方式与 streaming-check.js 一致：在脚本页点 GeoLocation，用当前选中节点/策略组跑。
  *
  * 跨运行时契约（与 streaming-check.js 同一套，已在两端跑通）：
  *   QX  $task.fetch({url, opts:{policy, redirection:false}}) → response.statusCode / headers / body
