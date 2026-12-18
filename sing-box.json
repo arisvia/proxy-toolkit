@@ -332,6 +332,9 @@
         "outbound": "Direct"
       },
       {
+        "action": "sniff-override-destination"
+      },
+      {
         "rule_set": "category-ads-all",
         "action": "reject"
       },
@@ -401,17 +404,7 @@
         "outbound": "Bypass"
       },
       {
-        "type": "logical",
-        "mode": "and",
-        "rules": [
-          {
-            "rule_set": "geoip-cn"
-          },
-          {
-            "rule_set": "geolocation-!cn",
-            "invert": true
-          }
-        ],
+        "rule_set": "geoip-cn",
         "outbound": "Bypass"
       }
     ],

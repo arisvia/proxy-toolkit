@@ -1,19 +1,17 @@
-# mihomo / Clash.Meta 配置
-# 分流语义与规则集对齐 sing-box.json；规则集取自 MetaCubeX/meta-rules-dat（.mrs）
-# rules 注释里的 route.rules[N] 指 sing-box.json 的下标；sniff / hijack-dns 由 sniffer / dns 承担
+# mihomo 配置（分流与规则集对齐 sing-box.json，取自 MetaCubeX/meta-rules-dat）
 
-# 保持 true：false 会直接拒掉 v6 目标，挡掉下游手写的 v6 字面量节点；普通域名不走 v6 靠 dns.ipv6: false
+# 保持 true 以放行 v6 字面量目标；普通域名不解析 AAAA 由 dns.ipv6: false 控制
 ipv6: true
 mixed-port: 7890
-# tproxy 端口与 sing-box.json 的 tproxy-in 一致
-# 用法：NFT_TABLE=mihomo PROXY_PORT=12345 ./tproxy.sh start
+# 用法：NFT_TABLE=mihomo PROXY_PORT=12345 DNS_PORT=1053 ./tproxy.sh start
 tproxy-port: 12345
-# 出站 mark 供 tproxy.sh 的 OUTPUT 链放行；与 sing-box 的 route.default_mark 同值
+# 出站 mark 供 tproxy.sh OUTPUT 链放行（与 sing-box default_mark 同值）
 routing-mark: 255
 allow-lan: true
 unified-delay: true
 tcp-concurrent: true
-find-process-mode: strict
+# 路由器 TProxy 转发无本机进程，off 省去无效 /proc 扫描
+find-process-mode: off
 
 keep-alive-idle: 600
 keep-alive-interval: 15
@@ -29,7 +27,7 @@ profile:
   store-selected: true
   store-fake-ip: true
 
-# 仅回环；需局域网访问面板时改 :9090 并设 secret
+# 面板端口（局域网暴露，需鉴权时补 secret）
 external-controller: :9090
 external-ui: ui
 external-ui-url: "https://github.com/Zephyruso/zashboard/releases/latest/download/dist-pingfang-only.zip"
@@ -37,13 +35,12 @@ external-ui-url: "https://github.com/Zephyruso/zashboard/releases/latest/downloa
 dns:
   enable: true
   listen: :1053
-  # 不给普通域名返回 AAAA（避免节点出口不支持 v6 时超时）；顶层 ipv6 仍为 true，故 v6 字面量目标不被拒
   ipv6: false
   prefer-h3: false
   respect-rules: true
   enhanced-mode: fake-ip
+  # 与 sing-box 共用 fakeip 网段（避开 tproxy.sh byp4/byp6 及 Loon 198.18.0.0/15）
   fake-ip-range: 198.20.0.0/16
-  # 不能落在 tproxy.sh byp6（fc00::/7）内，否则绕过 tproxy 反查不到映射；与 sing-box 同段（二选一跑，池应一致）
   fake-ip-range6: "2001:db8::/32"
   fake-ip-filter-mode: blacklist
   cache-size: 2048
@@ -67,29 +64,24 @@ dns:
     - "+.ntp.org"
     - "stun.*"
     - "+.stunprotocol.org"
-    # 局域网互传 / 语音需要真实解析
     - "+.weixin.qq.com"
     - "+.battlenet.com.cn"
 
-  # 解析 DoH/DoT 服务器域名用，须为纯 IP
   default-nameserver:
     - 223.5.5.5
     - 119.29.29.29
 
-  # 节点域名解析，避免走代理成环
   proxy-server-nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
 
-  # 默认国内（sing-box 的 evaluate → local）；UDP 项作 DoH 失效时的兜底
+  # 默认国内；末尾 UDP 项作 DoH 失效兜底
   nameserver:
     - https://223.5.5.5/dns-query
     - https://doh.pub/dns-query
     - 223.5.5.5
 
-  # 对齐 sing-box dns.rules：国内 → local，geolocation-!cn → 经 Available
-  # AI / Google 已含于 GeolocationNotCN 且指向同一组服务器，不单列
-  # 境外 DoH 用 IP 字面量，与 sing-box 的 global 一致（域名形式需另配 domain_resolver）
+  # 国内直连，非国内经 Available 查境外 IP DoH（免 bootstrap）
   nameserver-policy:
     "rule-set:Private,GeositeCN":
       - https://223.5.5.5/dns-query
@@ -99,9 +91,8 @@ dns:
       - https://8.8.4.4/dns-query#Available
 
 tun:
-  # OpenWrt 上只走 tproxy；auto_route 会与 tproxy.sh 的策略路由（ip rule pref 100）打架
+  # OpenWrt 走 tproxy，避免与 tproxy.sh 策略路由冲突；以下字段仅其他平台开启时生效
   enable: false
-  # 以下仅在 enable: true 时生效，留作其他平台的备用配置
   stack: mips
   dns-hijack:
     - any:53
@@ -109,27 +100,26 @@ tun:
 
 sniffer:
   enable: true
+  parse-pure-ip: true
+  force-dns-mapping: true
+  override-destination: true
   sniff:
     HTTP:
       ports: ["80", 8080-8880]
-      override-destination: true
     TLS:
       ports: [443, 8443]
-      override-destination: true
     QUIC:
       ports: [443, 8443]
-      override-destination: true
 
-  # 强制嗅探，防 fake-ip 下域名丢失
   force-domain:
     - "+.v2ex.com"
     - "+.youtube.com"
+    - "youtubei.googleapis.com"
     - "+.googlevideo.com"
     - "+.spotify.com"
     - "+.telegram.org"
     - "+.twitch.tv"
 
-  # 禁嗅探，避免推送 / 局域网异常
   skip-domain:
     - "Mijia Cloud"
     - "+.push.apple.com"
@@ -138,29 +128,22 @@ sniffer:
     - "+.lan"
     - "localhost"
 
-# 无静态出站（sing-box 已移除 WARP endpoint）
-
 proxy-providers:
   firefly:
     type: http
-    udp: true
     interval: 86400
     proxy: DIRECT
-    lazy: true
     url: "https://example.com/subscription.txt"
+    override:
+      udp: true
     health-check:
       enable: true
       url: https://cp.cloudflare.com/generate_204
-      # 路由器常驻，节点失效要靠它尽快切走；组内 &test 的 86400 只管策略组选路
+      # 600s 负责剔除失效节点；组内 &test 的 86400 仅控策略组选路
       interval: 600
       timeout: 5
       lazy: true
       expected-status: "204"
-      method: HEAD
-    smux:
-      enabled: true
-      padding: true
-      protocol: smux
 
 proxy-groups:
   - name: Available
@@ -268,36 +251,27 @@ proxy-groups:
     icon: "https://raw.githubusercontent.com/Koolson/Qure/master/IconSet/Color/European_Union.png"
 
 rules:
-  # ---- route.rules[1]: NTP 直连 ----
   - AND,((NETWORK,udp),(DST-PORT,123)),DIRECT
-  # ---- route.rules[2-3]: 私有地址直连 ----
   - RULE-SET,Private,DIRECT
   - GEOIP,LAN,DIRECT,no-resolve
-  # ---- route.rules[4]: 广告拦截 ----
   - RULE-SET,Ads,REJECT
-  # ---- route.rules[5]: DoT / STUN → reject ----
-  # 上游留 QUIC（只管分流，sniffer 能解 QUIC SNI）；下游 Loon / QX 丢 QUIC（复写脚本只对 TCP 生效）
+  # DoT / STUN 拒绝；上游保留 QUIC（sniffer 可解 QUIC SNI）
   - DST-PORT,853,REJECT
   - DST-PORT,3478,REJECT
-  # ---- route.rules[6]: AI ----
   - RULE-SET,AI,AI
-  # ---- route.rules[7]: 国内服务直连 ----
   - RULE-SET,MicrosoftCN,Bypass
   - RULE-SET,AppleCN,Bypass
   - RULE-SET,GameCN,Bypass
-  # ---- route.rules[8-11]: 业务组（须在 GeolocationNotCN 之前，否则被大类吃掉）----
+  # 业务组须在 GeolocationNotCN 之前
   - RULE-SET,PayPal,PayPal
   - RULE-SET,Spotify,Spotify
   - RULE-SET,TikTok,TikTok
   - RULE-SET,Bahamut,Bahamut
   - RULE-SET,BiliBili,BiliBili
-  # ---- route.rules[13]: 流媒体合组 ----
   - RULE-SET,Netflix,Media
   - RULE-SET,HBO,Media
   - RULE-SET,PrimeVideo,Media
-  # ---- route.rules[14]: Google ----
   - RULE-SET,Google,Google
-  # ---- route.rules[15-17]: 大类兜底 ----
   - RULE-SET,GeolocationNotCN,Available
   - RULE-SET,GeositeCN,Bypass
   - GEOIP,CN,Bypass,no-resolve
