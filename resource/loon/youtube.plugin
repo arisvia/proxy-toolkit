@@ -23,16 +23,16 @@ http-response ^https?:\/\/(music\.youtube\.com|youtubei(?:-att)?\.googleapis\.co
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=(Official|External) requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Composite.Subtitles.response.bundle.js, tag=DualSubs.YouTube.composite
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=Translate requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js, tag=DualSubs.YouTube.translate
 
-# 自维护请求侧：player/ad_break 空 Protobuf 应答 + player/get_watch 清理广告协商与对齐 DualSubs 请求标志
+# 自维护请求侧：ad_break 空应答 + player/get_watch 去广告与 DualSubs 标志 + 仅 YT Music browse 歌词标记（主 App 首页零拦截）
 http-request ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.AdBreak
 http-request ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(player|get_watch)(?:\?[^#]*)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.Request
+request if ${url} ~= /^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/browse(?:\?[^#]*)?$/i && ${request.header['User-Agent']} ~= /(?:^|\s)(?:com\.google\.ios\.youtubemusic|YouTubeMusic)\//i then script("https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js") with requires_body=true, binary_body_mode=true, tag="YouTubeMusic.LyricsReq"
 
 # 自维护响应侧：去广告 / 锁屏后台播放 / 画中画 / 解锁 DualSubs 字幕菜单（与 DualSubs 请求/响应零冲突）
 http-response ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?[^#]*)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.Response
 
-# DualSubs YouTube（网页 JSON + YT Music browse 请求 + /api/timedtext 路由；App 端 player 已由 youtube.js 接管解耦）
+# DualSubs YouTube（网页 JSON + /api/timedtext 路由；App 端 player 与 MPLYt_ browse 已由 youtube.js 接管解耦）
 http-request ^https?:\/\/((www|m|tv)\.youtube\.com\/youtubei\/v1\/player|music\.youtube\.com\/youtubei\/v1\/browse)(\?.+)?$ requires-body=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.web.req
-http-request ^https?:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/browse(\?.+)?$ requires-body=1, binary-body-mode=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.browse.req
 http-request ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(\?.+)?$ script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.timedtext.req
 http-response ^https?:\/\/(www|m|tv)\.youtube\.com\/youtubei\/v1\/player(\?.+)?$ requires-body=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/response.bundle.js, tag=DualSubs.YouTube.web.resp
 

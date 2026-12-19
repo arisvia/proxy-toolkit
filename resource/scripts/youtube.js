@@ -5,15 +5,15 @@
  *   1) 请求应答 initplayback POST（QX 侧返回空白无轨 MP4；Loon 侧由原生 reject_video(200) 处理）
  *      → 迫使新版 YouTube App 从加密 Onesie/UMP 回退到可解密的 v1/player 与 v1/get_watch；
  *   2) 请求应答 v1/player/ad_break → 返回 HTTP 200 空 Protobuf（拦截 20.43+/21.x 中插广告）；
- *   3) 请求改写 v1/player & v1/get_watch → 清理 adSignalsInfo / adParams / forceAdParameters、
- *      开启 inlineNoAd(50=1)，并同步写入 DualSubs 字幕请求标志（id4/id6/id8/id9=1），请求侧零冲突；
+ *   3) 请求改写 v1/player & v1/get_watch（清理广告协商 + 写入 DualSubs 标志）与 v1/browse（仅 YT Music
+ *      MPLYt_ 歌词请求追加 subtype=Translate，主 App 首页请求零改动直通、不重编码请求体）；
  *   4) 响应改写 v1/player / get_watch / browse / next / search / reel_watch_sequence / account/get_setting / guide
  *      → 清理视频与信息流/伴随/延迟插入/Shorts 广告；开启 playabilityStatus.playableInBackground(4) +
  *      backgroundAbility(11->64657230) + PiP(21->151635310) 与设置页开关；解锁 DualSubs 字幕翻译菜单。
  *
  * 跨运行时契约：
- *   QX   $request/$response.bodyBytes (ArrayBuffer)，$done({ bodyBytes }) / $done({ status, headers, body/bodyBytes })，$prefs
- *   Loon $request/$response.body (Uint8Array)，      $done({ body }) / $done({ response: { status, headers, body } })，$persistentStore
+ *   QX   $request/$response.bodyBytes (ArrayBuffer)，$done({ bodyBytes }) / $done({ path, url }) / $done({ status, headers, body/bodyBytes })，$prefs
+ *   Loon $request/$response.body (Uint8Array)，      $done({ body }) / $done({ url }) / $done({ response: { status, headers, body } })，$persistentStore
  */
 
 // 底部栏过滤项（SPunlimited=Premium 推广，FEuploads=上传按钮，FEmusic_immersive=音乐选段）
@@ -98,6 +98,23 @@ function doneBody(bytes) {
     $done({ bodyBytes: toArrayBuffer(bytes) });
   } else {
     $done({ body: bytes });
+  }
+}
+
+function doneUrl(nextUrl) {
+  if (!nextUrl) {
+    $done({});
+    return;
+  }
+  if (IS_QX) {
+    const m = /^https?:\/\/[^/?#]+(\/[^#]*)?/i.exec(nextUrl);
+    if (!m) {
+      $done({});
+      return;
+    }
+    $done({ path: m[1] || "/", url: nextUrl });
+  } else {
+    $done({ url: nextUrl });
   }
 }
 
@@ -510,6 +527,48 @@ function patchGetWatchRequest(buf) {
   return changed ? encodeFields(fields) : null;
 }
 
+function appendQueryParam(url, key, val) {
+  const hashIdx = url.indexOf("#");
+  const base = hashIdx >= 0 ? url.slice(0, hashIdx) : url;
+  const hash = hashIdx >= 0 ? url.slice(hashIdx) : "";
+  const sep = base.indexOf("?") < 0 ? "?" : base.endsWith("?") || base.endsWith("&") ? "" : "&";
+  return base + sep + key + "=" + val + hash;
+}
+
+function extractBrowseId(bytes) {
+  if (!bytes || !bytes.length) return "";
+  if (bytes[0] === 0x7b) {
+    try {
+      const obj = JSON.parse(utf8Decode(bytes));
+      return obj && typeof obj.browseId === "string" ? obj.browseId : "";
+    } catch (e) {
+      return "";
+    }
+  }
+  const state = { pos: 0 };
+  while (state.pos < bytes.length) {
+    const tag = readVarintNum(bytes, state);
+    const wire = tag % 8;
+    const no = Math.floor(tag / 8);
+    if (no <= 0 || wire > 5 || wire === 4) return "";
+    if (wire === 0) {
+      skipVarintRaw(bytes, state);
+    } else if (wire === 1) {
+      state.pos += 8;
+    } else if (wire === 2) {
+      const len = readVarintNum(bytes, state);
+      if (state.pos + len > bytes.length) return "";
+      if (no === 2) return utf8Decode(bytes.subarray(state.pos, state.pos + len));
+      state.pos += len;
+    } else if (wire === 3) {
+      readGroupRaw(bytes, state, no);
+    } else {
+      state.pos += 4;
+    }
+  }
+  return "";
+}
+
 function dispatchRequest(url, method, headers, bytes) {
   // 1) initplayback POST（仅 YouTube iOS App）：返回最小空白无轨 MP4，强制退回 v1/player
   if (/\.googlevideo\.com\/initplayback(?:\?|$)/i.test(url)) {
@@ -537,7 +596,20 @@ function dispatchRequest(url, method, headers, bytes) {
     };
   }
 
-  // 3) player / get_watch 请求体：清理广告协商字段 + 对齐 DualSubs 请求标志
+  // 3) browse 请求：仅 YouTube Music 歌词（browseId 为 MPLYt_ 开头）追加 subtype=Translate，
+  //    主 App 首页/普通浏览直接放行且绝不重编码请求体
+  if (/\/youtubei\/v1\/browse(?:\?|$)/i.test(url)) {
+    const ua = getHeader(headers, "user-agent");
+    if (/(?:^|\s)com\.google\.ios\.youtube\//i.test(ua)) return null;
+    if (/[?&]subtype=/i.test(url) || !bytes || !bytes.length) return null;
+    const browseId = extractBrowseId(bytes);
+    if (browseId && browseId.startsWith("MPLYt_")) {
+      return { kind: "url", tag: "req:ytm-lyrics", url: appendQueryParam(url, "subtype", "Translate") };
+    }
+    return null;
+  }
+
+  // 4) player / get_watch 请求体：清理广告协商字段 + 对齐 DualSubs 请求标志
   if (!bytes || !bytes.length) return null;
   if (bytes[0] === 0x7b || bytes[0] === 0x5b) return null;
   if (/\/youtubei\/v1\/get_watch(?:\?|$)/i.test(url)) {
@@ -1138,6 +1210,7 @@ if (typeof module !== "undefined" && module.exports) {
     fVarint,
     fString,
     fMsg,
+    extractBrowseId,
     dispatchRequest,
     dispatchResponse,
     patchPlayer,
@@ -1159,6 +1232,9 @@ if (typeof module !== "undefined" && module.exports) {
       } else if (res.kind === "answer") {
         console.log("[YouTube] " + res.tag);
         doneAnswer(res.status, res.headers, res.body);
+      } else if (res.kind === "url") {
+        console.log("[YouTube] " + res.tag);
+        doneUrl(res.url);
       } else {
         console.log("[YouTube] " + res.tag + " (" + res.body.length + "B)");
         doneBody(res.body);
