@@ -1,37 +1,41 @@
 #!name = YouTube
-#!desc = 📷 YouTube Enhance & DualSubs（自维护去广告/后台/画中画 + DualSubs 解耦）
+#!desc = 📷 YouTube Enhance & DualSubs（自维护去广告/锁屏后台/画中画 + DualSubs 解耦）
 #!icon = https://raw.githubusercontent.com/Orz-3/mini/master/Color/YouTube.png
 #!homepage = https://github.com/arisvia/proxy-toolkit
 #!openUrl = http://boxjs.com/#/app/DualSubs.YouTube
 
 [Rule]
-AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP)),REJECT
-AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP)),REJECT
+# 迫使 API 与播放协商从 QUIC 回退到可解密 TCP（含新版 youtubei-att 域名）
+AND,((DOMAIN,youtubei.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN,youtubei-att.googleapis.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,QUIC)),REJECT
+AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 
 [Rewrite]
-# 强制 Onesie/UMP 与旧版 oad 退回 v1/player 走本地去广告（双端统一、免第三方 Worker）
-^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback.+&ack.* - reject-200
-^https?:\/\/[\w-]+\.googlevideo\.com\/initplayback(\?.*oad=.+)$ - reject-200
-# 拦截新版 App（20.43+）中插广告接口
-^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/player\/ad_break - reject-dict
+# 仅对 YouTube iOS App 的 initplayback POST 返回空白无轨 MP4，迫使 Onesie/UMP 回退 v1/player
+request if ${url} ~= /^https:\/\/[a-z0-9-]+\.googlevideo\.com\/initplayback(?:\?[^#]*)?$/i && ${request.method} == "POST" && ${request.header['User-Agent']} ~= /(?:^|\s)com\.google\.ios\.youtube\//i then reject_video(200)
+# 清除媒体源 Alt-Svc，减少客户端反复探测 HTTP/3
+^https:\/\/(?:[\w-]+\.)*googlevideo\.com(?::443)?\/ response-header-replace Alt-Svc clear
 
 [Script]
-# 自维护：去广告 / 后台播放 / 画中画 / 解锁 DualSubs 字幕菜单（排除 YouTube Music 歌词翻译请求以免冲突）
-http-response ^https:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(browse(?!\?.*subtype=Translate)|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(\?.*)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.Enhance
-
-# DualSubs YouTube Request（不与响应脚本冲突）
-http-request ^https?:\/\/((www|m|tv)\.youtube\.com\/youtubei\/v1\/player|music\.youtube\.com\/youtubei\/v1\/browse)(\?.+)?$ requires-body=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.web.req
-http-request ^https?:\/\/youtubei\.googleapis\.com\/youtubei\/v1\/(player|browse)(\?.+)?$ requires-body=1, binary-body-mode=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.proto.req
-http-request ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(\?.+)?$ script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.timedtext.req
-
-# DualSubs YouTube Web Response（仅网页 JSON；App 端 v1/player 与 get_watch 字幕已由 youtube.js 接管解耦）
-http-response ^https?:\/\/(www|m|tv)\.youtube\.com\/youtubei\/v1\/player(\?.+)?$ requires-body=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/response.bundle.js, tag=DualSubs.YouTube.web.resp
-
-# DualSubs Universal Timedtext & YouTube Music Lyrics Response
+# DualSubs Universal（YouTube Music 歌词翻译须排在 youtube.js 之前，避免 browse 冲突）
+http-response ^https?:\/\/(music\.youtube\.com|youtubei(?:-att)?\.googleapis\.com)\/youtubei\/v1\/browse\?(.*)subtype=Translate requires-body=1, binary-body-mode=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js, tag=DualSubs.YouTubeMusic.lyrics
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=(Official|External) requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Composite.Subtitles.response.bundle.js, tag=DualSubs.YouTube.composite
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=Translate requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js, tag=DualSubs.YouTube.translate
-http-response ^https?:\/\/(music\.youtube\.com|youtubei\.googleapis\.com)\/youtubei\/v1\/browse\?(.*)subtype=Translate requires-body=1, binary-body-mode=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js, tag=DualSubs.YouTubeMusic.lyrics
+
+# 自维护请求侧：player/ad_break 空 Protobuf 应答 + player/get_watch 清理广告协商与对齐 DualSubs 请求标志
+http-request ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.AdBreak
+http-request ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(player|get_watch)(?:\?[^#]*)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.Request
+
+# 自维护响应侧：去广告 / 锁屏后台播放 / 画中画 / 解锁 DualSubs 字幕菜单（与 DualSubs 请求/响应零冲突）
+http-response ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(browse|next|player|search|reel\/reel_watch_sequence|guide|account\/get_setting|get_watch)(?:\?[^#]*)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.Response
+
+# DualSubs YouTube（网页 JSON + YT Music browse 请求 + /api/timedtext 路由；App 端 player 已由 youtube.js 接管解耦）
+http-request ^https?:\/\/((www|m|tv)\.youtube\.com\/youtubei\/v1\/player|music\.youtube\.com\/youtubei\/v1\/browse)(\?.+)?$ requires-body=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.web.req
+http-request ^https?:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/browse(\?.+)?$ requires-body=1, binary-body-mode=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.browse.req
+http-request ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext(\?.+)?$ script-path=https://github.com/DualSubs/YouTube/releases/latest/download/request.bundle.js, tag=DualSubs.YouTube.timedtext.req
+http-response ^https?:\/\/(www|m|tv)\.youtube\.com\/youtubei\/v1\/player(\?.+)?$ requires-body=1, script-path=https://github.com/DualSubs/YouTube/releases/latest/download/response.bundle.js, tag=DualSubs.YouTube.web.resp
 
 [Mitm]
-hostname = *.youtube.com, youtubei.googleapis.com, -redirector*.googlevideo.com, *.googlevideo.com
+hostname = *.youtube.com, youtubei.googleapis.com, youtubei-att.googleapis.com, -redirector*.googlevideo.com, *.googlevideo.com
 h2 = true
