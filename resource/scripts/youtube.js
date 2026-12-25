@@ -2,8 +2,8 @@
  * YouTube 增强（去广告 / 锁屏后台播放 / 画中画 / DualSubs 解耦）：Quantumult X 与 Loon 共用
  *
  * 覆盖四类钩子（同一份脚本自动识别请求/响应与 Loon/QX 运行时，零外部依赖）：
- *   1) 请求应答 initplayback POST（QX 侧返回空白无轨 MP4；Loon 侧由原生 reject_video(200) 处理）
- *      → 迫使新版 YouTube App 从加密 Onesie/UMP 回退到可解密的 v1/player 与 v1/get_watch；
+ *   1) 请求应答 initplayback POST（QX/Loon 均由脚本返回空白无轨 MP4；Loon 请求头条件重写在 HTTP/2 下不可靠，弃用）
+ *      → 迫使新版 YouTube / YouTube Music App 从加密 Onesie/UMP 回退到可解密的 v1/player 与 v1/get_watch；
  *   2) 请求应答 v1/player/ad_break → 返回 HTTP 200 空 Protobuf（拦截 20.43+/21.x 中插广告）；
  *   3) 请求改写 v1/player & v1/get_watch（清理广告协商 + 写入 DualSubs 标志）与 v1/browse（仅 YT Music
  *      MPLYt_ 歌词请求追加 subtype=Translate，主 App 首页请求零改动直通、不重编码请求体）；
@@ -570,10 +570,10 @@ function extractBrowseId(bytes) {
 }
 
 function dispatchRequest(url, method, headers, bytes) {
-  // 1) initplayback POST（仅 YouTube iOS App）：返回最小空白无轨 MP4，强制退回 v1/player
+  // 1) initplayback POST（YouTube / YouTube Music iOS App）：返回最小空白无轨 MP4，强制退回 v1/player
   if (/\.googlevideo\.com\/initplayback(?:\?|$)/i.test(url)) {
     const ua = getHeader(headers, "user-agent");
-    if (String(method || "").toUpperCase() === "POST" && /(?:^|\s)com\.google\.ios\.youtube\//i.test(ua)) {
+    if (String(method || "").toUpperCase() === "POST" && /(?:^|\s)(?:com\.google\.ios\.youtube(?:music)?|YouTubeMusic)\//i.test(ua)) {
       return {
         kind: "answer",
         tag: "initplayback->mp4",

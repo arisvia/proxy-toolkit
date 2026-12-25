@@ -12,9 +12,6 @@ AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 
 [Rewrite]
-# 对 YouTube / YouTube Music iOS App 的 initplayback POST 返回空白无轨 MP4，迫使 Onesie/UMP 回退 v1/player
-# 不依赖 ${request.method} 与 ${request.header['User-Agent']}（Loon 3.5 对这两项匹配不稳定），以 protobuf 请求体特征精准命中
-request if ${url} ~= /^https:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?[^#]*)?$/i && ${request.header['Content-Type']} == "application/x-protobuf" then reject_video(200)
 # 清除媒体源 Alt-Svc，减少客户端反复探测 HTTP/3
 ^https:\/\/(?:[\w-]+\.)*googlevideo\.com(?::443)?\/ response-header-replace Alt-Svc clear
 
@@ -24,7 +21,10 @@ http-response ^https?:\/\/(music\.youtube\.com|youtubei(?:-att)?\.googleapis\.co
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=(Official|External) requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Composite.Subtitles.response.bundle.js, tag=DualSubs.YouTube.composite
 http-response ^https?:\/\/(www|m)\.youtube\.com\/api\/timedtext\?(.*)subtype=Translate requires-body=1, script-path=https://github.com/DualSubs/Universal/releases/latest/download/Translate.response.bundle.js, tag=DualSubs.YouTube.translate
 
-# 自维护请求侧：ad_break 空应答 + player/get_watch 去广告与 DualSubs 标志 + 仅 YT Music browse 歌词标记（主 App 首页零拦截）
+# 自维护请求侧：initplayback 回退 + ad_break 空应答 + player/get_watch 去广告与 DualSubs 标志 + 仅 YT Music browse 歌词标记（主 App 首页零拦截）
+# initplayback POST 回退：请求头条件重写线上不生效（HTTP/2 下不可靠，预览可命中但真实流量 0 命中），
+# 改用脚本运行时读 method/UA 可靠命中，返回空白无轨 MP4 迫使 Onesie/UMP 回退 v1/player（后台播放/画中画解锁的前提）
+http-request ^https:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?|$) requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.InitPlayback
 http-request ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/player\/ad_break(?:\?[^#]*)?$ script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.AdBreak
 http-request ^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/(player|get_watch)(?:\?[^#]*)?$ requires-body=1, binary-body-mode=1, script-path=https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js, tag=YouTube.Request
 request if ${url} ~= /^https:\/\/youtubei(?:-att)?\.googleapis\.com\/youtubei\/v1\/browse(?:\?[^#]*)?$/i && ${request.header['User-Agent']} ~= /(?:^|\s)(?:com\.google\.ios\.youtubemusic|YouTubeMusic)\//i then script("https://raw.githubusercontent.com/arisvia/proxy-toolkit/main/resource/scripts/youtube.js") with requires_body=true, binary_body_mode=true, tag="YouTubeMusic.LyricsReq"
