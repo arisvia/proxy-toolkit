@@ -23,3 +23,7 @@ Thumbs.db
 # 本地缓存与自检脚本（不随仓库分发）
 .cache/
 .openidea
+
+# 本地 agent 中间产物与交接快照，不随仓库分发
+.agents/tmp/
+.agents/handoff.md
