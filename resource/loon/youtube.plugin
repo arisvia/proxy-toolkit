@@ -12,8 +12,9 @@ AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,QUIC)),REJECT
 AND,((DOMAIN-SUFFIX,googlevideo.com),(PROTOCOL,UDP),(DEST-PORT,443)),REJECT
 
 [Rewrite]
-# 仅对 YouTube iOS App 的 initplayback POST 返回空白无轨 MP4，迫使 Onesie/UMP 回退 v1/player
-request if ${url} ~= /^https:\/\/[a-z0-9-]+\.googlevideo\.com\/initplayback(?:\?[^#]*)?$/i && ${request.method} == "POST" && ${request.header['User-Agent']} ~= /(?:^|\s)com\.google\.ios\.youtube\//i then reject_video(200)
+# 对 YouTube / YouTube Music iOS App 的 initplayback POST 返回空白无轨 MP4，迫使 Onesie/UMP 回退 v1/player
+# 不依赖 ${request.method} 与 ${request.header['User-Agent']}（Loon 3.5 对这两项匹配不稳定），以 protobuf 请求体特征精准命中
+request if ${url} ~= /^https:\/\/[\w-]+\.googlevideo\.com\/initplayback(?:\?[^#]*)?$/i && ${request.header['Content-Type']} == "application/x-protobuf" then reject_video(200)
 # 清除媒体源 Alt-Svc，减少客户端反复探测 HTTP/3
 ^https:\/\/(?:[\w-]+\.)*googlevideo\.com(?::443)?\/ response-header-replace Alt-Svc clear
 
